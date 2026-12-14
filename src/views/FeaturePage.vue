@@ -296,7 +296,7 @@ import HeaderComponent from '@/components/HeaderComponent.vue'
 import NavComponent from '@/components/NavComponent.vue'
 
 export default {
-
+    name: 'FeaturePage',
     components: {
         HeaderComponent,
         NavComponent,

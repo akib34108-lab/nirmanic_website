@@ -12,7 +12,7 @@
 			<div class="row">
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -24,7 +24,7 @@
 				</div>
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-2.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-2.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -36,7 +36,7 @@
 				</div>
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-3.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-3.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -49,7 +49,7 @@
 
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-4.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-4.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -61,7 +61,7 @@
 				</div>
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-5.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-5.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -73,7 +73,7 @@
 				</div>
 				<div class="col-md-4">
 					<div class="project">
-						<a href="images/project-1.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-1.jpg);">
+						<a href="assets/images/project-6.jpg" class="img image-popup d-flex align-items-center" style="background-image: url(/assets/images/project-6.jpg);">
 							<div class="icon d-flex align-items-center justify-content-center mb-5"><span class="fa fa-plus"></span></div>
 						</a>
 						<div class="text">
@@ -81,6 +81,21 @@
 							<h3>Building A Condominium</h3>
 							<p><span class="fa fa-map-marker mr-1"></span> San Francisco, California, USA</p>
 						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row mt-5">
+				<div class="col text-center">
+					<div class="block-27">
+						<ul>
+							<li><a href="#">&lt;</a></li>
+							<li class="active"><span>1</span></li>
+							<li><a href="#">2</a></li>
+							<li><a href="#">3</a></li>
+							<li><a href="#">4</a></li>
+							<li><a href="#">5</a></li>
+							<li><a href="#">&gt;</a></li>
+						</ul>
 					</div>
 				</div>
 			</div>
@@ -94,7 +109,7 @@ import HeaderComponent from '@/components/HeaderComponent.vue'
 import NavComponent from '@/components/NavComponent.vue'
 
 export default {
-    name: 'HomePage',
+    name: 'ProjectsPage',
     components: {
         HeaderComponent,
         NavComponent,

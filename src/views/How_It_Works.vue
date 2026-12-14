@@ -250,6 +250,7 @@ import NavComponent from '@/components/NavComponent.vue'
 
 export default {
 
+    name: 'HowItWorks',
     components: {
         HeaderComponent,
         NavComponent,

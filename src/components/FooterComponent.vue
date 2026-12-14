@@ -19,14 +19,11 @@
 						<h2 class="ftco-heading-2">Links</h2>
 						<div class="d-flex">
 							<ul class="list-unstyled mr-md-4">
-								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Project</a></li>
-								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>About Us</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Services</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Blog Posts</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Industries</a></li>
 							</ul>
 							<ul class="list-unstyled ml-md-5">
-								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Contact</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Help</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Privacy Policy</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Terms of Use</a></li>
@@ -66,9 +63,8 @@
 				<div class="row">
 					<div class="col-md-6 aside-stretch py-3">
 						
-						<p class="mb-0"><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-							Copyright &copy;{{ new Date().getFullYear() }}
-							<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. --></p>
+						<p class="mb-0">
+							NIRMANIC &copy;{{ new Date().getFullYear() }} &copy; Author: Mohammad Akibul Islam (IsDB-BISEW)</p>
 						</div>
 					</div>
 				</div>

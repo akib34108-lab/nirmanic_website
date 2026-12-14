@@ -5,6 +5,7 @@ import AboutPage from './views/AboutPage.vue'
 import FeaturePage from './views/FeaturePage.vue'
 import How_It_Works from './views/How_It_Works.vue'
 import ProjectsPage from './views/ProjectsPage.vue'
+import ContactPage from './views/ContactPage.vue'
 
 const routes = [
     {
@@ -26,6 +27,10 @@ const routes = [
     {
         path: '/projects',
         component: ProjectsPage
+    },
+    {
+        path: '/contact',
+        component: ContactPage
     },
 ]
 
