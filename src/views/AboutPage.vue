@@ -1,8 +1,6 @@
-
 <template>
     <HeaderComponent />
     <NavComponent />
-
     <section class="hero-wrap hero-wrap-2" style="background-image: url('/assets/images/bg_2.jpg');" data-stellar-background-ratio="0.5">
         <div class="overlay"></div>
         <div class="container">
@@ -113,6 +111,9 @@
                                 </div>
                             </div>
                         </div>
+                        <div v-if="countsError" class="col-md-12 text-center">
+                            <p>{{ countsError }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -132,6 +133,10 @@
             <div class="row">
                 <div v-if="teamLoading" class="col-12 text-center">
                     <p>Loading team members...</p>
+                </div>
+
+                <div v-else-if="teamError" class="col-12 text-center">
+                    <p>{{ teamError }}</p>
                 </div>
 
                 <div v-else-if="teamMembers.length === 0" class="col-12 text-center">
@@ -304,32 +309,36 @@ export default {
         return {
             projectCount: 0,
             clientCount: 0,
+            countsError: null,
             teamMembers: [],
-            teamLoading: true
+            teamLoading: true,
+            teamError: null
         }
     },
 
     methods: {
         async getAboutCounts() {
             try {
-                const response = await api.get('/projects')
+                const response = await api.get('/public/projects')
 
                 this.projectCount = response.data.project_count
                 this.clientCount = response.data.client_count
 
             } catch (error) {
                 console.error('About counts API error:', error)
+                this.countsError = 'Unable to load company statistics.'
             }
         },
 
         async getTeamMembers() {
             try {
-                const response = await api.get('/team-members')
+                const response = await api.get('/public/team-members')
 
                 this.teamMembers = response.data.data
 
             } catch (error) {
                 console.error('Team members API error:', error)
+                this.teamError = 'Unable to load team members.'
             } finally {
                 this.teamLoading = false
             }

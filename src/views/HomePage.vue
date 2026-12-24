@@ -69,7 +69,7 @@
 							</div>
 							<p>Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean.</p>
 							<div class="d-flex video-image align-items-center mt-md-4">
-								<a href="#" class="video img d-flex align-items-center justify-content-center" style="background-image: url(/assets/images/about-2.jpg);">
+								<a href="https://www.youtube.com/watch?v=2JflEdGVSmM" class="video img d-flex align-items-center justify-content-center popup-youtube" style="background-image: url(/assets/images/about-2.jpg);">
 									<span class="fa fa-play-circle"></span>
 								</a>
 								<h4 class="ml-4">This is how we work on our clients, Watch video</h4>

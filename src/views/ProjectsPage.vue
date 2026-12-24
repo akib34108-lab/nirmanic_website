@@ -20,6 +20,12 @@
                 </div>
             </div>
 
+            <div class="row" v-else-if="error">
+                <div class="col-12 text-center">
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+
             <!-- Projects -->
             <div class="row" v-else-if="projects.length > 0">
 
@@ -147,6 +153,7 @@ export default {
         return {
             projects: [],
             loading: false,
+            error: null,
 
             pagination: {
                 current_page: 1,
@@ -169,9 +176,10 @@ export default {
         async getProjects(page = 1) {
 
             this.loading = true
+            this.error = null
 
             try {
-                const response = await api.get(`/projects?page=${page}`)
+                const response = await api.get(`/public/projects?page=${page}`)
 
                 this.projects = response.data.data
 
@@ -184,6 +192,7 @@ export default {
 
             } catch (error) {
                 console.error('Project API Error:', error)
+                this.error = 'Unable to load projects. Please try again later.'
             } finally {
                 this.loading = false
             }
