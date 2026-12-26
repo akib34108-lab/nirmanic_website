@@ -5,7 +5,15 @@ import AboutPage from './views/AboutPage.vue'
 import FeaturePage from './views/FeaturePage.vue'
 import How_It_Works from './views/How_It_Works.vue'
 import ProjectsPage from './views/ProjectsPage.vue'
+import ProjectDetailsPage from './views/ProjectDetailsPage.vue'
 import ContactPage from './views/ContactPage.vue'
+import OurServices from './views/OurServices.vue'
+import RegPage from './views/RegPage.vue'
+import LoginPage from './views/LoginPage.vue'
+import ForgotPassword from './views/ForgotPassword.vue'
+import ShareHolder from './views/ShareHolder.vue'
+import InstallmentsPage from './views/InstallmentsPage.vue'
+import api from './api'
 
 const routes = [
     {
@@ -29,14 +37,97 @@ const routes = [
         component: ProjectsPage
     },
     {
+        path: '/projects/:id',
+        name: 'project-details',
+        component: ProjectDetailsPage
+    },
+    {
         path: '/contact',
         component: ContactPage
+    },
+    {
+        path: '/our-services',
+        component: OurServices
+    },
+    {
+        path: '/register',
+        component: RegPage
+    },
+    {
+        path: '/login',
+        component: LoginPage,
+        meta: { guestOnly: true }
+    },
+    {
+        path: '/forgot-password',
+        component: ForgotPassword
+    },
+    {
+        path: '/shareholder',
+        component: ShareHolder
+    },
+    {
+        path: '/installments',
+        component: InstallmentsPage,
+        meta: { requiresAuth: true }
     },
 ]
 
 const router = createRouter({
     history: createWebHistory(),
     routes
+})
+
+function getAuthToken() {
+    return localStorage.getItem('auth_token')
+        || sessionStorage.getItem('auth_token')
+}
+
+function clearAuthSession() {
+    localStorage.removeItem('auth_token')
+    sessionStorage.removeItem('auth_token')
+    localStorage.removeItem('auth_user')
+    sessionStorage.removeItem('auth_user')
+    window.dispatchEvent(new Event('auth-changed'))
+}
+
+function safeRedirect(destination) {
+    return typeof destination === 'string'
+        && destination.startsWith('/')
+        && !destination.startsWith('//')
+        ? destination
+        : '/'
+}
+
+router.beforeEach(async to => {
+    const token = getAuthToken()
+
+    if (to.meta.requiresAuth && !token) {
+        return {
+            path: '/login',
+            query: { redirect: to.fullPath }
+        }
+    }
+
+    if (to.meta.guestOnly && token) {
+        try {
+            await api.get('/user')
+            return safeRedirect(to.query.redirect)
+        } catch (error) {
+            if (error.response?.status === 401) {
+                clearAuthSession()
+                return true
+            }
+
+            if (!error.response) {
+                return true
+            }
+
+            throw error
+        }
+    }
+
+    return true
 })
 
 export default router

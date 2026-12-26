@@ -60,190 +60,116 @@
 
             <!-- Feature Cards -->
             <div class="row">
-
                 <!-- Feature 1 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-users"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-1.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-users"></span></div>
+                            <h2>Shareholder Management</h2>
+                            <p>Manage shareholder profiles, ownership information, share allocation and investment records efficiently.</p>
+                            <a href="/shareholder" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Shareholder Management</h3>
-
-                        <p>
-                            Manage shareholder profiles, ownership information,
-                            share allocation and individual investment records
-                            efficiently.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 2 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-pie-chart"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-2.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-pie-chart"></span></div>
+                            <h2>Investment Tracking</h2>
+                            <p>Monitor shareholder contributions, project investments and individual share values with ease.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Investment Tracking</h3>
-
-                        <p>
-                            Monitor shareholder contributions, total project
-                            investments and individual share values through
-                            organized records.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 3 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-calendar-check-o"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-3.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-calendar-check-o"></span></div>
+                            <h2>Installment Management</h2>
+                            <p>Manage installment schedules, payment collection, pending dues and shareholder payment history.</p>
+                            <router-link to="/installments" class="btn-custom">Learn More</router-link>
                         </div>
-
-                        <h3>Installment Management</h3>
-
-                        <p>
-                            Manage installment schedules, payment collection,
-                            pending dues and payment history for every
-                            shareholder.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 4 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-money"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-4.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-money"></span></div>
+                            <h2>Financial Management</h2>
+                            <p>Track project income, construction expenses, transactions and financial activities in one place.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Financial Management</h3>
-
-                        <p>
-                            Keep track of project income, construction expenses,
-                            transactions and overall financial activities
-                            in one place.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 5 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-building"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-5.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-building"></span></div>
+                            <h2>Construction Management</h2>
+                            <p>Organize building development, monitor construction progress and manage project operations.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Construction Management</h3>
-
-                        <p>
-                            Organize building development activities, monitor
-                            construction progress and manage project operations
-                            efficiently.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 6 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-line-chart"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/services-6.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-line-chart"></span></div>
+                            <h2>Reports & Analytics</h2>
+                            <p>Analyze investments, payment collections, project expenses and financial performance through reports.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Reports & Analytics</h3>
-
-                        <p>
-                            Get a clear overview of investments, installment
-                            collections, project expenses and financial
-                            performance through detailed reports.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 7 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-home"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/project-1.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-home"></span></div>
+                            <h2>Project Management</h2>
+                            <p>Manage building projects, project details, budgets and development activities centrally.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Project Management</h3>
-
-                        <p>
-                            Manage multiple building projects, project details,
-                            budgets and development information from a
-                            centralized platform.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 8 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-credit-card"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/project-2.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-credit-card"></span></div>
+                            <h2>Payment Transparency</h2>
+                            <p>Maintain transparent payment records and track shareholder contributions and transactions.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Payment Transparency</h3>
-
-                        <p>
-                            Maintain organized payment records and provide
-                            better visibility into shareholder contributions
-                            and project financial activities.
-                        </p>
-
                     </div>
                 </div>
-
-
                 <!-- Feature 9 -->
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <div class="feature-card w-100 text-center ftco-animate">
-
-                        <div class="icon">
-                            <i class="fa fa-dashboard"></i>
+                <div class="col-md-4 d-flex">
+                    <div class="services-wrap feature-card ftco-animate">
+                        <div class="img" style="background-image: url('/assets/images/project-3.jpg');"></div>
+                        <div class="text">
+                            <div class="icon"><span class="fa fa-dashboard"></span></div>
+                            <h2>Centralized Management</h2>
+                            <p>Bring shareholder, investment and construction information together for easier management.</p>
+                            <a href="/contact" class="btn-custom">Learn More</a>
                         </div>
-
-                        <h3>Centralized Management</h3>
-
-                        <p>
-                            Bring important shareholder, investment and
-                            construction information together for easier
-                            monitoring and decision-making.
-                        </p>
-
                     </div>
                 </div>
-
             </div>
-
         </div>
-
     </section>
 
 
@@ -271,7 +197,7 @@
                         <p class="mb-0">
                             <router-link to="/contact"
                                 class="btn btn-primary px-4 py-3">
-                                Contact Us
+                                Message Us
                             </router-link>
                         </p>
 
@@ -321,6 +247,10 @@ export default {
     padding: 100px 0;
 }
 
+#features-section .row > .col-md-4 {
+    margin-bottom: 30px;
+}
+
 #features-section .heading-section .subheading {
     color: #fc5e28;
     font-weight: 600;
@@ -332,16 +262,29 @@ export default {
 /* Feature Card */
 
 #features-section .feature-card {
+    width: 100%;
     background: #ffffff;
     border: 1px solid #eeeeee;
     border-radius: 8px;
-    padding: 40px 25px;
-    margin-bottom: 30px;
-    min-height: 320px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+#features-section .feature-card .img {
+    height: 190px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+#features-section .feature-card .text {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    transition: all 0.3s ease;
+    padding: 20px 18px 24px;
 }
 
 
@@ -357,18 +300,21 @@ export default {
 /* Feature Icon */
 
 #features-section .feature-card .icon {
-    width: 75px;
-    height: 75px;
+    width: 76px;
+    height: 76px;
     background: #f0f5f9;
     color: #fc5e28;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 30px;
-    margin-bottom: 25px;
+    margin: -58px auto 16px;
     flex-shrink: 0;
     transition: all 0.3s ease;
+}
+
+#features-section .feature-card .icon span {
+    font-size: 30px;
 }
 
 
@@ -382,21 +328,33 @@ export default {
 
 /* Feature Title */
 
-#features-section .feature-card h3 {
-    font-size: 19px;
+#features-section .feature-card h2 {
+    min-height: 2.6em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
     font-weight: 600;
     color: #1b2b40;
-    margin-bottom: 15px;
+    line-height: 1.3;
+    margin-bottom: 12px;
 }
 
 
 /* Feature Description */
 
 #features-section .feature-card p {
+    flex: 1;
     color: #777777;
     font-size: 15px;
     line-height: 1.8;
-    margin-bottom: 0;
+    margin-bottom: 20px;
+}
+
+#features-section .feature-card .btn-custom {
+    position: static;
+    width: 100%;
+    margin: auto 0 0;
 }
 
 
@@ -409,8 +367,11 @@ export default {
     }
 
     #features-section .feature-card {
-        min-height: auto;
-        padding: 30px 20px;
+        margin-bottom: 0;
+    }
+
+    #features-section .feature-card .img {
+        height: 180px;
     }
 
 }

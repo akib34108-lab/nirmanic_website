@@ -34,11 +34,13 @@
                     v-for="project in projects"
                     :key="project.id"
                 >
-                    <div class="project">
-
-                        <a
-                            href="#"
-                            class="img image-popup d-flex align-items-center"
+                    <router-link
+                        :to="{ name: 'project-details', params: { id: project.id } }"
+                        class="project project-card-link"
+                        :aria-label="`View project details for ${project.project_name}`"
+                    >
+                        <div
+                            class="img d-flex align-items-center"
                             :style="{
                                 backgroundImage: `url('/assets/images/project-1.jpg')`
                             }"
@@ -46,7 +48,7 @@
                             <div class="icon d-flex align-items-center justify-content-center mb-5">
                                 <span class="fa fa-plus"></span>
                             </div>
-                        </a>
+                        </div>
 
                         <div class="text">
 
@@ -61,10 +63,9 @@
                                     , {{ project.city }}
                                 </span>
                             </p>
-
                         </div>
+                    </router-link>
 
-                    </div>
                 </div>
 
             </div>
@@ -200,3 +201,22 @@ export default {
     }
 }
 </script>
+
+<style scoped>
+.project-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-card-link:hover,
+.project-card-link:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-card-link:focus-visible {
+    outline: 2px solid #fc5e28;
+    outline-offset: 4px;
+}
+</style>

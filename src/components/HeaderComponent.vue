@@ -19,7 +19,10 @@
 					</div>
 				</div>
 				<div class="col-sm-12 col-md-6 col-lg-7 d-flex topper align-items-center text-lg-right justify-content-end">
-					<p class="mb-0 register-link"><a href="#" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter">Login / Sign Up</a></p>
+					<p class="mb-0 register-link">
+						<button v-if="isLoggedIn" @click="logout" class="btn btn-primary">Sign Out</button>
+						<router-link v-else to="/register" class="btn btn-primary">Login / Sign Up</router-link>
+					</p>
 				</div>
 			</div>
 		</div>
@@ -55,11 +58,66 @@
 	</div>
 </template>
 
+
 <script>
 export default {
-    name: 'HeaderComponent'
-}
+    name: 'HeaderComponent',
+
+    data() {
+        return {
+            isLoggedIn: false
+        };
+    },
+
+    methods: {
+        checkLoginStatus() {
+            this.isLoggedIn = !!(
+                localStorage.getItem('auth_token') ||
+                sessionStorage.getItem('auth_token')
+            );
+        },
+
+        logout() {
+			const confirmed = window.confirm(
+				'Are you sure you want to sign out?'
+			);
+
+			if (!confirmed) {
+				return;
+			}
+
+			localStorage.removeItem('auth_token');
+			sessionStorage.removeItem('auth_token');
+
+			localStorage.removeItem('auth_user');
+			sessionStorage.removeItem('auth_user');
+
+			this.isLoggedIn = false;
+
+			window.dispatchEvent(new Event('auth-changed'));
+
+			this.$router.push('/login');
+		}
+    },
+
+    mounted() {
+        this.checkLoginStatus();
+
+        window.addEventListener(
+            'auth-changed',
+            this.checkLoginStatus
+        );
+    },
+
+    beforeUnmount() {
+        window.removeEventListener(
+            'auth-changed',
+            this.checkLoginStatus
+        );
+    }
+};
 </script>
+
 
 <style scoped>
 

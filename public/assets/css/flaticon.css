@@ -43,3 +43,20 @@
 .flaticon-worker-1:before { content: "\f104"; }
 .flaticon-architect:before { content: "\f105"; }
 .flaticon-crane:before { content: "\f106"; }
+
+.flaticon-home:before {
+  content: "\f015";
+  font-family: FontAwesome;
+}
+.flaticon-city:before {
+  content: "\f0e8";
+  font-family: FontAwesome;
+}
+.flaticon-handshake:before {
+  content: "\f2b5";
+  font-family: FontAwesome;
+}
+.flaticon-building:before {
+  content: "\f1ad";
+  font-family: FontAwesome;
+}

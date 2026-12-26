@@ -19,7 +19,7 @@
 						<h2 class="ftco-heading-2">Links</h2>
 						<div class="d-flex">
 							<ul class="list-unstyled mr-md-4">
-								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Services</a></li>
+								<li><router-link to="/our-services"><span class="fa fa-chevron-right mr-2"></span>Services</router-link></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Blog Posts</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Industries</a></li>
 							</ul>
@@ -49,9 +49,9 @@
 						<h2 class="ftco-heading-2">Have a Questions?</h2>
 						<div class="block-23 mb-3">
 							<ul>
-								<li><span class="fa fa-map-marker mr-3"></span><span class="text">203 Fake St. Mountain View, San Francisco, California, USA</span></li>
-								<li><a href="#"><span class="fa fa-phone mr-3"></span><span class="text">+2 392 3929 210</span></a></li>
-								<li><a href="#"><span class="fa fa-paper-plane mr-3"></span><span class="text">info@yourdomain.com</span></a></li>
+								<li><span class="fa fa-map-marker mr-3"></span><span class="text">General Post Office (GPO), New Market, Chattogram</span></li>
+								<li><a href="#"><span class="fa fa-phone mr-3"></span><span class="text">+1 234 456 78910</span></a></li>
+								<li><a href="#"><span class="fa fa-paper-plane mr-3"></span><span class="text">nirmanic@example.com</span></a></li>
 							</ul>
 						</div>
 					</div>
@@ -70,61 +70,6 @@
 				</div>
 			</div>
 		</footer>
-		
-		<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-			<div class="modal-dialog modal-dialog-centered" role="document">
-				<div class="modal-content">
-					<div class="modal-header">
-						<button type="button" class="close d-flex align-items-center justify-content-center" data-dismiss="modal" aria-label="Close">
-							<span aria-hidden="true" class="fa fa-close"></span>
-						</button>
-					</div>
-					<div class="modal-body p-4 p-md-5">
-						<form action="#" class="appointment-form ftco-animate">
-							<h3>Request Quote</h3>
-							<div class="">
-								<div class="form-group">
-									<input type="text" class="form-control" placeholder="First Name">
-								</div>
-								<div class="form-group">
-									<input type="text" class="form-control" placeholder="Last Name">
-								</div>
-								<div class="form-group">
-									<input type="text" class="form-control" placeholder="Phone">
-								</div>
-							</div>
-							<div class="">
-								<div class="form-group">
-									<div class="form-field">
-										<div class="select-wrap">
-											<div class="icon"><span class="fa fa-chevron-down"></span></div>
-											<select name="" id="" class="form-control">
-												<option value="">Select Your Services</option>
-												<option value="">Architecture</option>
-												<option value="">Renovation</option>
-												<option value="">Construction</option>
-												<option value="">Interior &amp; Exterior</option>
-												<option value="">Chemical Research</option>
-												<option value="">Petroleum &amp; Gas</option>
-												<option value="">Other Services</option>
-											</select>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div class="">
-								<div class="form-group">
-									<textarea name="" id="" cols="30" rows="4" class="form-control" placeholder="Message"></textarea>
-								</div>
-								<div class="form-group">
-									<input type="submit" value="Request A Quote" class="btn btn-primary py-3 px-4">
-								</div>
-							</div>
-						</form>
-					</div>
-				</div>
-			</div>
-		</div>
 
 		<!-- loader -->
 		<div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
