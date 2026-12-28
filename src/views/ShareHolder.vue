@@ -1,4 +1,3 @@
-
 <template>
     <div>
         <HeaderComponent />
@@ -147,8 +146,11 @@
                         v-for="(facility, index) in facilities"
                         :key="index"
                     >
-                        <div class="facility-card">
-
+                        <router-link
+                            v-if="facility.link"
+                            :to="facility.link"
+                            class="facility-card clickable-card"
+                        >
                             <div class="facility-icon">
                                 <i :class="facility.icon"></i>
                             </div>
@@ -157,7 +159,17 @@
                                 <h4>{{ facility.title }}</h4>
                                 <p>{{ facility.description }}</p>
                             </div>
+                        </router-link>
 
+                        <div v-else class="facility-card">
+                            <div class="facility-icon">
+                                <i :class="facility.icon"></i>
+                            </div>
+
+                            <div>
+                                <h4>{{ facility.title }}</h4>
+                                <p>{{ facility.description }}</p>
+                            </div>
                         </div>
                     </div>
 
@@ -284,7 +296,8 @@ export default {
                 {
                     icon: 'fa fa-user-circle',
                     title: 'Personal Shareholder Profile',
-                    description: 'View and manage your personal shareholder information.'
+                    description: 'View and manage your personal shareholder information.',
+                    link: '/shareholder-details'
                 },
                 {
                     icon: 'fa fa-money',
@@ -595,6 +608,15 @@ export default {
 }
 
 /* Facilities */
+
+.clickable-card {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.clickable-card:hover {
+    text-decoration: none;
+}
 
 .facility-card {
     display: flex;

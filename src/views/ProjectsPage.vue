@@ -52,7 +52,7 @@
 
                         <div class="text">
 
-                            <span class="subheading">Building</span>
+                            <span class="subheading">{{ project.project_type }}</span>
 
                             <h3>{{ project.project_name }}</h3>
 

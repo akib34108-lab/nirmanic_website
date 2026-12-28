@@ -35,6 +35,9 @@
                         <h1>Installment Management</h1>
                         <p>Review investment agreements, installment schedules and recorded payments.</p>
                     </header>
+                    <p v-if="paymentSuccess" class="payment-success-message" role="status">
+                        {{ paymentSuccess }}
+                    </p>
 
                     <section class="summary-grid" aria-label="Investment summary">
                         <article class="summary-card">
@@ -141,6 +144,7 @@
                                         <th>Paid</th>
                                         <th>Remaining</th>
                                         <th>Status</th>
+                                        <th>Action / Payment</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -155,6 +159,25 @@
                                         <td>{{ formatCurrency(installment.paid_amount) }}</td>
                                         <td>{{ formatCurrency(installment.remaining_amount) }}</td>
                                         <td><span class="status-badge" :class="statusClass(installment.status)">{{ installment.status }}</span></td>
+                                        <td>
+                                            <button
+                                                v-if="dashboard.access_type === 'shareholder' && Number(installment.remaining_amount) > 0"
+                                                class="btn btn-primary btn-sm pay-installment-button"
+                                                type="button"
+                                                :disabled="Number(installment.available_to_pay) <= 0"
+                                                @click="openPaymentForm(installment)"
+                                            >
+                                                {{ Number(installment.available_to_pay) > 0 ? 'Pay Installment' : 'Payment Pending' }}
+                                            </button>
+                                            <small
+                                                v-if="Number(installment.pending_amount) > 0"
+                                                class="pending-payment-note"
+                                            >
+                                                {{ formatCurrency(installment.pending_amount) }} awaiting verification
+                                            </small>
+                                            <span v-else-if="dashboard.access_type !== 'shareholder'" class="muted-value">—</span>
+                                            <span v-else-if="Number(installment.remaining_amount) <= 0" class="muted-value">Paid</span>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -190,10 +213,14 @@
                                         <td>
                                             <strong>{{ payment.agreement_no || 'Agreement not specified' }}</strong>
                                             <small>{{ payment.project_name || 'Project not specified' }}</small>
+                                            <small>{{ payment.payment_type }}</small>
                                         </td>
                                         <td>
                                             <span v-if="payment.receipt_number">{{ payment.receipt_number }}</span>
                                             <span v-else class="muted-value">Not issued</span>
+                                            <small v-if="payment.transaction_reference">
+                                                Ref: {{ payment.transaction_reference }}
+                                            </small>
                                         </td>
                                         <td>{{ formatCurrency(payment.amount) }}</td>
                                         <td>{{ payment.payment_method }}</td>
@@ -210,6 +237,95 @@
                 </template>
             </div>
         </main>
+
+        <div v-if="paymentModalOpen" class="payment-modal-backdrop" @click.self="closePaymentForm">
+            <section
+                class="payment-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="installment-payment-title"
+            >
+                <div class="payment-modal-heading">
+                    <div>
+                        <span class="section-label">INSTALLMENT PAYMENT</span>
+                        <h2 id="installment-payment-title">Pay Installment #{{ selectedInstallment?.installment_no }}</h2>
+                        <p>{{ selectedInstallment?.agreement_no }} · {{ selectedInstallment?.project_name || 'Project' }}</p>
+                    </div>
+                    <button class="payment-modal-close" type="button" aria-label="Close" @click="closePaymentForm">×</button>
+                </div>
+
+                <div class="payment-amount-summary">
+                    <div>
+                        <span>Installment Amount</span>
+                        <strong>{{ formatCurrency(selectedInstallment?.amount) }}</strong>
+                    </div>
+                    <div>
+                        <span>Previously Paid</span>
+                        <strong>{{ formatCurrency(selectedInstallment?.paid_amount) }}</strong>
+                    </div>
+                    <div>
+                        <span>Remaining Due</span>
+                        <strong>{{ formatCurrency(selectedInstallment?.remaining_amount) }}</strong>
+                    </div>
+                </div>
+                <p v-if="Number(selectedInstallment?.pending_amount) > 0" class="payment-pending-info">
+                    {{ formatCurrency(selectedInstallment?.pending_amount) }} is pending manual verification.
+                    You can submit up to {{ formatCurrency(selectedInstallment?.available_to_pay) }} now.
+                </p>
+
+                <form @submit.prevent="submitInstallmentPayment">
+                    <div class="form-group">
+                        <label for="installment-payment-amount">Payment Amount (BDT)</label>
+                        <input
+                            id="installment-payment-amount"
+                            v-model="paymentForm.amount"
+                            class="form-control"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            :max="selectedInstallment?.available_to_pay"
+                            required
+                        >
+                        <small class="form-text text-muted">
+                            Maximum available now: {{ formatCurrency(selectedInstallment?.available_to_pay) }}
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="installment-payment-method">Payment Method</label>
+                        <select id="installment-payment-method" v-model="paymentForm.payment_method" class="form-control" required>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="bkash">bKash</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="installment-transaction-reference">Transaction ID / Reference</label>
+                        <input
+                            id="installment-transaction-reference"
+                            v-model.trim="paymentForm.transaction_reference"
+                            class="form-control"
+                            type="text"
+                            maxlength="255"
+                            autocomplete="off"
+                            required
+                        >
+                        <small class="form-text text-muted">
+                            Enter the bank transaction reference or bKash transaction ID. Payment remains pending until verified.
+                        </small>
+                    </div>
+
+                    <p v-if="paymentError" class="payment-form-error" role="alert">{{ paymentError }}</p>
+                    <div class="payment-modal-actions">
+                        <button class="btn btn-light" type="button" :disabled="submittingPayment" @click="closePaymentForm">
+                            Cancel
+                        </button>
+                        <button class="btn btn-primary" type="submit" :disabled="submittingPayment || !paymentFormIsValid">
+                            <span v-if="submittingPayment">Submitting...</span>
+                            <span v-else>Submit for Verification</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
 
         <FooterComponent />
     </div>
@@ -235,7 +351,30 @@ export default {
             loading: true,
             accessDenied: false,
             errorMessage: '',
-            dashboard: null
+            dashboard: null,
+            paymentModalOpen: false,
+            selectedInstallment: null,
+            paymentForm: {
+                amount: '',
+                payment_method: 'bank_transfer',
+                transaction_reference: ''
+            },
+            paymentError: '',
+            paymentSuccess: '',
+            submittingPayment: false
+        }
+    },
+
+    computed: {
+        paymentFormIsValid() {
+            const amountCents = this.amountToCents(this.paymentForm.amount)
+            const availableCents = this.amountToCents(this.selectedInstallment?.available_to_pay)
+
+            return amountCents !== null
+                && amountCents > 0
+                && availableCents !== null
+                && amountCents <= availableCents
+                && Boolean(this.paymentForm.transaction_reference.trim())
         }
     },
 
@@ -276,6 +415,65 @@ export default {
                 }
             } finally {
                 this.loading = false
+            }
+        },
+
+        openPaymentForm(installment) {
+            this.selectedInstallment = installment
+            this.paymentSuccess = ''
+            this.paymentForm = {
+                amount: Number(installment.available_to_pay).toFixed(2),
+                payment_method: 'bank_transfer',
+                transaction_reference: ''
+            }
+            this.paymentError = ''
+            this.paymentModalOpen = true
+        },
+
+        closePaymentForm() {
+            if (this.submittingPayment) {
+                return
+            }
+
+            this.paymentModalOpen = false
+            this.selectedInstallment = null
+            this.paymentError = ''
+        },
+
+        amountToCents(value) {
+            const normalized = String(value ?? '').trim()
+            const match = normalized.match(/^(\d+)(?:\.(\d{1,2}))?$/)
+            if (!match) {
+                return null
+            }
+
+            return (Number(match[1]) * 100) + Number((match[2] || '').padEnd(2, '0'))
+        },
+
+        async submitInstallmentPayment() {
+            if (!this.paymentFormIsValid || !this.selectedInstallment || this.submittingPayment) {
+                return
+            }
+
+            this.submittingPayment = true
+            this.paymentError = ''
+
+            try {
+                const response = await api.post(
+                    `/shareholder/installments/${this.selectedInstallment.installment_id}/payments`,
+                    this.paymentForm
+                )
+                this.paymentSuccess = response.data.message
+                this.paymentModalOpen = false
+                this.selectedInstallment = null
+                await this.loadDashboard()
+            } catch (error) {
+                const validationErrors = error.response?.data?.errors
+                this.paymentError = validationErrors
+                    ? Object.values(validationErrors).flat()[0]
+                    : error.response?.data?.message || 'The payment could not be submitted. Please try again.'
+            } finally {
+                this.submittingPayment = false
             }
         },
 
@@ -524,6 +722,137 @@ export default {
     color: #888;
 }
 
+.payment-success-message {
+    margin: -12px 0 28px;
+    padding: 14px 18px;
+    color: #18764a;
+    background: #e6f5ed;
+    border: 1px solid #c9ead8;
+    border-radius: 6px;
+}
+
+.pay-installment-button {
+    background: #fd5f00;
+    border-color: #fd5f00;
+    white-space: nowrap;
+}
+
+.pending-payment-note {
+    display: block;
+    margin-top: 6px;
+    color: #9a5a00;
+    font-size: 11px;
+}
+
+.payment-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(22, 30, 40, .62);
+}
+
+.payment-modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 40px);
+    padding: 26px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, .2);
+}
+
+.payment-modal-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.payment-modal-heading h2 {
+    margin: 0;
+    color: #222;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.payment-modal-heading p {
+    margin: 6px 0 0;
+    color: #777;
+}
+
+.payment-modal-close {
+    align-self: flex-start;
+    padding: 0 4px;
+    color: #777;
+    background: transparent;
+    border: 0;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.payment-amount-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 14px;
+    background: #f7f8fa;
+    border-radius: 6px;
+}
+
+.payment-amount-summary span,
+.payment-amount-summary strong {
+    display: block;
+}
+
+.payment-amount-summary span {
+    color: #777;
+    font-size: 11px;
+}
+
+.payment-amount-summary strong {
+    margin-top: 5px;
+    color: #333;
+    font-size: 14px;
+}
+
+.payment-pending-info {
+    padding: 10px 12px;
+    color: #875000;
+    background: #fff4dc;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.payment-modal .form-group {
+    margin-bottom: 16px;
+}
+
+.payment-modal .form-group label {
+    margin-bottom: 6px;
+    color: #444;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.payment-form-error {
+    color: #a32d2d;
+    font-size: 13px;
+}
+
+.payment-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
 .muted-value {
     color: #888;
 }
@@ -551,6 +880,11 @@ export default {
 .status-partial,
 .status-unallocated {
     color: #9a5a00;
+    background: #fff2d9;
+}
+
+.status-pending-verification {
+    color: #875000;
     background: #fff2d9;
 }
 
@@ -666,6 +1000,10 @@ export default {
         padding: 19px;
     }
 
+    .payment-modal {
+        padding: 20px;
+    }
+
     .agreement-details {
         gap: 14px;
     }
@@ -682,6 +1020,10 @@ export default {
     }
 
     .agreement-details {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-amount-summary {
         grid-template-columns: 1fr;
     }
 }

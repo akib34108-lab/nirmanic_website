@@ -13,6 +13,7 @@ import LoginPage from './views/LoginPage.vue'
 import ForgotPassword from './views/ForgotPassword.vue'
 import ShareHolder from './views/ShareHolder.vue'
 import InstallmentsPage from './views/InstallmentsPage.vue'
+import ShareHolderDetails from './views/ShareHolderDetails.vue'
 import api from './api'
 
 const routes = [
@@ -69,6 +70,11 @@ const routes = [
     {
         path: '/installments',
         component: InstallmentsPage,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/shareholder-details',
+        component: ShareHolderDetails,
         meta: { requiresAuth: true }
     },
 ]
