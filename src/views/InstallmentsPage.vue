@@ -28,18 +28,22 @@
                 </section>
 
                 <template v-else-if="dashboard">
-                    <header class="page-heading">
+                    <header v-if="!isShareholderInstallmentsView" class="page-heading">
                         <span class="section-label">
                             {{ dashboard.access_type === 'shareholder' ? 'SHAREHOLDER PORTAL' : 'AUTHORIZED STAFF VIEW' }}
                         </span>
                         <h1>Installment Management</h1>
-                        <p>Review investment agreements, installment schedules and recorded payments.</p>
+                        <p>Review investment agreements and installment schedules.</p>
                     </header>
                     <p v-if="paymentSuccess" class="payment-success-message" role="status">
                         {{ paymentSuccess }}
                     </p>
 
-                    <section class="summary-grid" aria-label="Investment summary">
+                    <section
+                        v-if="!isShareholderInstallmentsView"
+                        class="summary-grid"
+                        aria-label="Investment summary"
+                    >
                         <article class="summary-card">
                             <span class="summary-label">Total Investment</span>
                             <strong>{{ formatCurrency(dashboard.summary.total_investment) }}</strong>
@@ -188,52 +192,6 @@
                         </div>
                     </section>
 
-                    <section class="dashboard-section">
-                        <div class="section-heading">
-                            <div>
-                                <span class="section-label">RECENT ACTIVITY</span>
-                                <h2>Payment History</h2>
-                            </div>
-                        </div>
-                        <div v-if="dashboard.payments.length" class="table-responsive data-table-wrap">
-                            <table class="table installment-table">
-                                <thead>
-                                    <tr>
-                                        <th>Payment Date</th>
-                                        <th>Agreement / Project</th>
-                                        <th>Receipt Number</th>
-                                        <th>Amount</th>
-                                        <th>Method</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(payment, index) in dashboard.payments" :key="`${payment.receipt_number || payment.payment_date}-${index}`">
-                                        <td>{{ formatDate(payment.payment_date) }}</td>
-                                        <td>
-                                            <strong>{{ payment.agreement_no || 'Agreement not specified' }}</strong>
-                                            <small>{{ payment.project_name || 'Project not specified' }}</small>
-                                            <small>{{ payment.payment_type }}</small>
-                                        </td>
-                                        <td>
-                                            <span v-if="payment.receipt_number">{{ payment.receipt_number }}</span>
-                                            <span v-else class="muted-value">Not issued</span>
-                                            <small v-if="payment.transaction_reference">
-                                                Ref: {{ payment.transaction_reference }}
-                                            </small>
-                                        </td>
-                                        <td>{{ formatCurrency(payment.amount) }}</td>
-                                        <td>{{ payment.payment_method }}</td>
-                                        <td><span class="status-badge" :class="statusClass(payment.status)">{{ payment.status }}</span></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div v-else class="empty-state compact-empty">
-                            <i class="fa fa-credit-card" aria-hidden="true"></i>
-                            <p>No payment records are available yet.</p>
-                        </div>
-                    </section>
                 </template>
             </div>
         </main>
@@ -366,6 +324,10 @@ export default {
     },
 
     computed: {
+        isShareholderInstallmentsView() {
+            return this.$route.name === 'shareholder-installments'
+        },
+
         paymentFormIsValid() {
             const amountCents = this.amountToCents(this.paymentForm.amount)
             const availableCents = this.amountToCents(this.selectedInstallment?.available_to_pay)
@@ -394,7 +356,10 @@ export default {
             this.errorMessage = ''
 
             try {
-                const response = await api.get('/installments/dashboard')
+                const endpoint = this.isShareholderInstallmentsView
+                    ? '/shareholder/installments/dashboard'
+                    : '/installments/dashboard'
+                const response = await api.get(endpoint)
                 this.dashboard = response.data.data
             } catch (error) {
                 if (error.response?.status === 401) {
@@ -405,7 +370,7 @@ export default {
                     window.dispatchEvent(new Event('auth-changed'))
                     this.$router.replace({
                         path: '/login',
-                        query: { redirect: '/installments' }
+                        query: { redirect: this.$route.fullPath }
                     })
                 } else if (error.response?.status === 403) {
                     this.dashboard = null

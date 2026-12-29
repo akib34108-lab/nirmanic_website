@@ -13,13 +13,13 @@
                         <router-link to="/" class="nav-link" active-class="active">Home</router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link to="/features" class="nav-link" active-class="active">Features</router-link>
+                        <router-link to="/projects" class="nav-link" active-class="active">Projects</router-link>
+                    </li>
+                    <li class="nav-item">
+                        <router-link to="/shareholder" class="nav-link" active-class="active">Shareholder</router-link>
                     </li>
                     <li class="nav-item">
                         <router-link to="/how-it-works" class="nav-link" active-class="active">How It Works</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <router-link to="/projects" class="nav-link" active-class="active">Projects</router-link>
                     </li>
                     <li class="nav-item">
                         <router-link to="/about" class="nav-link" active-class="active">About</router-link>

@@ -10,12 +10,8 @@
                 <div class="profile-page-heading">
                     <div>
                         <h2>Shareholder Profile</h2>
-                        <p>View your personal information, flats and installment details.</p>
+                        <p>View your personal information, address, flats and installment details.</p>
                     </div>
-
-                    <router-link to="/shareholder" class="back-btn">
-                        <i class="fa fa-arrow-left"></i> Back
-                    </router-link>
                 </div>
 
                 <div v-if="loading" class="profile-state" role="status" aria-live="polite">
@@ -141,100 +137,168 @@
                                 <!-- Personal Information -->
                                 <div v-if="activeTab === 'personal'">
 
-                                    <h4 class="section-title">
-                                        <i class="fa fa-user"></i>
-                                        Personal Details
-                                    </h4>
-
-                                    <div class="info-row">
-                                        <div class="info-icon">
+                                    <div class="section-heading">
+                                        <h4 class="section-title">
                                             <i class="fa fa-user"></i>
-                                        </div>
-                                        <div class="info-label">Full Name</div>
-                                        <div class="info-value">
-                                            {{ shareholder.name || 'N/A' }}
-                                        </div>
+                                            Personal Details
+                                        </h4>
+                                        <button
+                                            v-if="editingSection !== 'personal'"
+                                            class="profile-action-btn profile-edit-btn"
+                                            type="button"
+                                            @click="startEditing('personal')"
+                                        >
+                                            <i class="fa fa-pencil"></i> Edit
+                                        </button>
                                     </div>
 
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-mobile"></i>
-                                        </div>
-                                        <div class="info-label">Phone Number</div>
-                                        <div class="info-value">
-                                            {{ shareholder.phone || 'N/A' }}
-                                        </div>
-                                    </div>
+                                    <p v-if="saveMessage" class="profile-save-message" role="status">
+                                        {{ saveMessage }}
+                                    </p>
 
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-envelope-o"></i>
+                                    <form
+                                        v-if="editingSection === 'personal'"
+                                        class="profile-edit-form"
+                                        @submit.prevent="saveProfileSection('personal')"
+                                    >
+                                        <div class="profile-form-grid">
+                                            <label class="profile-form-field">
+                                                Full Name
+                                                <input v-model="editForm.name" type="text" required maxlength="255" />
+                                                <small v-if="fieldError('name')" class="field-error">{{ fieldError('name') }}</small>
+                                            </label>
+                                            <label class="profile-form-field">
+                                                Phone Number
+                                                <input v-model="editForm.phone" type="tel" required maxlength="255" />
+                                                <small v-if="fieldError('phone')" class="field-error">{{ fieldError('phone') }}</small>
+                                            </label>
+                                            <label class="profile-form-field">
+                                                Email Address
+                                                <input v-model="editForm.email" type="email" maxlength="255" />
+                                                <small v-if="fieldError('email')" class="field-error">{{ fieldError('email') }}</small>
+                                            </label>
+                                            <label class="profile-form-field">
+                                                NID Number
+                                                <input v-model="editForm.nid_number" type="text" maxlength="255" />
+                                                <small v-if="fieldError('nid_number')" class="field-error">{{ fieldError('nid_number') }}</small>
+                                            </label>
+                                            <label class="profile-form-field">
+                                                Date of Birth
+                                                <input v-model="editForm.date_of_birth" type="date" />
+                                                <small v-if="fieldError('date_of_birth')" class="field-error">{{ fieldError('date_of_birth') }}</small>
+                                            </label>
+                                            <label class="profile-form-field">
+                                                Occupation
+                                                <input v-model="editForm.occupation" type="text" maxlength="255" />
+                                                <small v-if="fieldError('occupation')" class="field-error">{{ fieldError('occupation') }}</small>
+                                            </label>
                                         </div>
-                                        <div class="info-label">Email Address</div>
-                                        <div class="info-value">
-                                            {{ shareholder.email || 'N/A' }}
+                                        <p v-if="saveError" class="profile-save-error" role="alert">{{ saveError }}</p>
+                                        <div class="profile-form-actions">
+                                            <button class="profile-action-btn profile-save-btn" type="submit" :disabled="savingProfile">
+                                                {{ savingProfile ? 'Saving...' : 'Save Changes' }}
+                                            </button>
+                                            <button class="profile-action-btn profile-cancel-btn" type="button" :disabled="savingProfile" @click="cancelEditing">
+                                                Cancel
+                                            </button>
                                         </div>
-                                    </div>
+                                    </form>
 
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-id-card-o"></i>
+                                    <template v-else>
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-user"></i></div>
+                                            <div class="info-label">Full Name</div>
+                                            <div class="info-value">{{ shareholder.name || 'N/A' }}</div>
                                         </div>
-                                        <div class="info-label">NID Number</div>
-                                        <div class="info-value">
-                                            {{ shareholder.nid_number || 'N/A' }}
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-mobile"></i></div>
+                                            <div class="info-label">Phone Number</div>
+                                            <div class="info-value">{{ shareholder.phone || 'N/A' }}</div>
                                         </div>
-                                    </div>
-
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-calendar"></i>
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-envelope-o"></i></div>
+                                            <div class="info-label">Email Address</div>
+                                            <div class="info-value">{{ shareholder.email || 'N/A' }}</div>
                                         </div>
-                                        <div class="info-label">Date of Birth</div>
-                                        <div class="info-value">
-                                            {{ formatDate(shareholder.date_of_birth) }}
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-id-card-o"></i></div>
+                                            <div class="info-label">NID Number</div>
+                                            <div class="info-value">{{ shareholder.nid_number || 'N/A' }}</div>
                                         </div>
-                                    </div>
-
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-briefcase"></i>
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-calendar"></i></div>
+                                            <div class="info-label">Date of Birth</div>
+                                            <div class="info-value">{{ formatDate(shareholder.date_of_birth) }}</div>
                                         </div>
-                                        <div class="info-label">Occupation</div>
-                                        <div class="info-value">
-                                            {{ shareholder.occupation || 'N/A' }}
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-briefcase"></i></div>
+                                            <div class="info-label">Occupation</div>
+                                            <div class="info-value">{{ shareholder.occupation || 'N/A' }}</div>
                                         </div>
-                                    </div>
+                                    </template>
 
                                 </div>
 
                                 <!-- Address Information -->
                                 <div v-if="activeTab === 'address'">
 
-                                    <h4 class="section-title">
-                                        <i class="fa fa-map-marker"></i>
-                                        Address Details
-                                    </h4>
-
-                                    <div class="info-row">
-                                        <div class="info-icon">
+                                    <div class="section-heading">
+                                        <h4 class="section-title">
                                             <i class="fa fa-map-marker"></i>
-                                        </div>
-                                        <div class="info-label">Present Address</div>
-                                        <div class="info-value">
-                                            {{ shareholder.present_address || 'N/A' }}
-                                        </div>
+                                            Address Details
+                                        </h4>
+                                        <button
+                                            v-if="editingSection !== 'address'"
+                                            class="profile-action-btn profile-edit-btn"
+                                            type="button"
+                                            @click="startEditing('address')"
+                                        >
+                                            <i class="fa fa-pencil"></i> Edit
+                                        </button>
                                     </div>
 
-                                    <div class="info-row">
-                                        <div class="info-icon">
-                                            <i class="fa fa-map"></i>
+                                    <p v-if="saveMessage" class="profile-save-message" role="status">
+                                        {{ saveMessage }}
+                                    </p>
+
+                                    <form
+                                        v-if="editingSection === 'address'"
+                                        class="profile-edit-form"
+                                        @submit.prevent="saveProfileSection('address')"
+                                    >
+                                        <label class="profile-form-field">
+                                            Present Address
+                                            <textarea v-model="editForm.present_address" rows="3"></textarea>
+                                            <small v-if="fieldError('present_address')" class="field-error">{{ fieldError('present_address') }}</small>
+                                        </label>
+                                        <label class="profile-form-field">
+                                            Permanent Address
+                                            <textarea v-model="editForm.permanent_address" rows="3"></textarea>
+                                            <small v-if="fieldError('permanent_address')" class="field-error">{{ fieldError('permanent_address') }}</small>
+                                        </label>
+                                        <p v-if="saveError" class="profile-save-error" role="alert">{{ saveError }}</p>
+                                        <div class="profile-form-actions">
+                                            <button class="profile-action-btn profile-save-btn" type="submit" :disabled="savingProfile">
+                                                {{ savingProfile ? 'Saving...' : 'Save Changes' }}
+                                            </button>
+                                            <button class="profile-action-btn profile-cancel-btn" type="button" :disabled="savingProfile" @click="cancelEditing">
+                                                Cancel
+                                            </button>
                                         </div>
-                                        <div class="info-label">Permanent Address</div>
-                                        <div class="info-value">
-                                            {{ shareholder.permanent_address || 'N/A' }}
+                                    </form>
+
+                                    <template v-else>
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-map-marker"></i></div>
+                                            <div class="info-label">Present Address</div>
+                                            <div class="info-value">{{ shareholder.present_address || 'N/A' }}</div>
                                         </div>
-                                    </div>
+                                        <div class="info-row">
+                                            <div class="info-icon"><i class="fa fa-map"></i></div>
+                                            <div class="info-label">Permanent Address</div>
+                                            <div class="info-value">{{ shareholder.permanent_address || 'N/A' }}</div>
+                                        </div>
+                                    </template>
 
                                 </div>
 
@@ -380,6 +444,21 @@ export default {
             activeTab: 'personal',
             loading: true,
             errorMessage: '',
+            editingSection: null,
+            savingProfile: false,
+            saveMessage: '',
+            saveError: '',
+            validationErrors: {},
+            editForm: {
+                name: '',
+                phone: '',
+                email: '',
+                nid_number: '',
+                date_of_birth: '',
+                occupation: '',
+                present_address: '',
+                permanent_address: ''
+            },
 
             tabs: [
                 {
@@ -401,7 +480,7 @@ export default {
                     id: 'installments',
                     label: 'Installments',
                     icon: 'fa fa-money'
-                }
+                },
             ],
 
             shareholder: null
@@ -417,6 +496,11 @@ export default {
     },
 
     mounted() {
+        const loader = document.getElementById('ftco-loader')
+        if (loader) {
+            loader.classList.remove('show')
+        }
+
         this.loadProfile()
     },
 
@@ -425,6 +509,7 @@ export default {
             this.loading = true
             this.errorMessage = ''
             this.shareholder = null
+            this.saveMessage = ''
 
             try {
                 const response = await api.get('/shareholder/profile')
@@ -461,6 +546,81 @@ export default {
                 }
             } finally {
                 this.loading = false
+            }
+        },
+
+        startEditing(section) {
+            this.editForm = {
+                name: this.shareholder.name || '',
+                phone: this.shareholder.phone || '',
+                email: this.shareholder.email || '',
+                nid_number: this.shareholder.nid_number || '',
+                date_of_birth: this.shareholder.date_of_birth
+                    ? String(this.shareholder.date_of_birth).slice(0, 10)
+                    : '',
+                occupation: this.shareholder.occupation || '',
+                present_address: this.shareholder.present_address || '',
+                permanent_address: this.shareholder.permanent_address || ''
+            }
+            this.editingSection = section
+            this.saveMessage = ''
+            this.saveError = ''
+            this.validationErrors = {}
+        },
+
+        cancelEditing() {
+            if (this.savingProfile) return
+
+            this.editingSection = null
+            this.saveError = ''
+            this.validationErrors = {}
+        },
+
+        fieldError(field) {
+            return this.validationErrors[field]?.[0] || ''
+        },
+
+        async saveProfileSection(section) {
+            const fieldsBySection = {
+                personal: ['name', 'phone', 'email', 'nid_number', 'date_of_birth', 'occupation'],
+                address: ['present_address', 'permanent_address']
+            }
+            const fields = fieldsBySection[section]
+
+            if (!fields || this.savingProfile) return
+
+            const payload = Object.fromEntries(fields.map(field => [field, this.editForm[field]]))
+            this.savingProfile = true
+            this.saveError = ''
+            this.saveMessage = ''
+            this.validationErrors = {}
+
+            try {
+                const response = await api.patch('/shareholder/profile', payload)
+                this.shareholder = {
+                    ...this.shareholder,
+                    ...response.data.data
+                }
+                this.editingSection = null
+                this.saveMessage = response.data.message || 'Your profile has been updated.'
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('auth_token')
+                    sessionStorage.removeItem('auth_token')
+                    localStorage.removeItem('auth_user')
+                    sessionStorage.removeItem('auth_user')
+                    window.dispatchEvent(new Event('auth-changed'))
+                    this.$router.replace({
+                        path: '/login',
+                        query: { redirect: '/shareholder-details' }
+                    })
+                } else {
+                    this.validationErrors = error.response?.data?.errors || {}
+                    this.saveError = error.response?.data?.message
+                        || 'Unable to save your changes. Please try again.'
+                }
+            } finally {
+                this.savingProfile = false
             }
         },
 
@@ -808,9 +968,115 @@ export default {
     margin-bottom: 20px;
 }
 
+.section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.section-heading .section-title {
+    margin-bottom: 20px;
+}
+
 .section-title i {
     margin-right: 8px;
     color: #7138e8;
+}
+
+.profile-action-btn {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-edit-btn {
+    background: #f0e8ff;
+    border-color: #e4d7ff;
+    color: #7138e8;
+}
+
+.profile-save-btn {
+    background: #7138e8;
+    color: #fff;
+}
+
+.profile-cancel-btn {
+    background: #fff;
+    border-color: #ddd;
+    color: #555;
+}
+
+.profile-action-btn:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.profile-edit-form {
+    display: grid;
+    gap: 16px;
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-form-field {
+    display: grid;
+    gap: 7px;
+    color: #555;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-form-field input,
+.profile-form-field textarea {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: #222;
+    font: inherit;
+    font-weight: 400;
+}
+
+.profile-form-field textarea {
+    resize: vertical;
+}
+
+.profile-form-field input:focus,
+.profile-form-field textarea:focus {
+    outline: none;
+    border-color: #7138e8;
+    box-shadow: 0 0 0 3px rgba(113, 56, 232, .12);
+}
+
+.field-error,
+.profile-save-error {
+    color: #dc3545;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.profile-save-message {
+    margin-bottom: 16px;
+    color: #198754;
+    font-size: 13px;
+}
+
+.profile-save-error {
+    margin: 0;
+}
+
+.profile-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .info-row {
@@ -895,6 +1161,10 @@ export default {
 
     .information-card {
         padding: 15px 12px;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: 1fr;
     }
 
     .profile-tabs {

@@ -158,8 +158,32 @@
                             <div>
                                 <h4>{{ facility.title }}</h4>
                                 <p>{{ facility.description }}</p>
+                                <span v-if="facility.actionLabel" class="facility-action-label">
+                                    {{ facility.actionLabel }}
+                                </span>
                             </div>
                         </router-link>
+
+                        <button
+                            v-else-if="facility.action === 'investment-overview'"
+                            class="facility-card clickable-card investment-overview-button"
+                            type="button"
+                            :aria-expanded="showInvestmentOverview"
+                            aria-controls="shareholder-investment-overview"
+                            @click="toggleInvestmentOverview"
+                        >
+                            <div class="facility-icon">
+                                <i :class="facility.icon"></i>
+                            </div>
+
+                            <div>
+                                <h4>{{ facility.title }}</h4>
+                                <p>{{ facility.description }}</p>
+                                <span class="facility-action-label">
+                                    {{ showInvestmentOverview ? 'Hide Overview' : 'View Overview' }}
+                                </span>
+                            </div>
+                        </button>
 
                         <div v-else class="facility-card">
                             <div class="facility-icon">
@@ -174,6 +198,55 @@
                     </div>
 
                 </div>
+
+                <section
+                    v-if="showInvestmentOverview"
+                    ref="investmentOverviewPanel"
+                    id="shareholder-investment-overview"
+                    class="investment-overview-panel"
+                    aria-labelledby="investment-overview-title"
+                >
+                    <div class="investment-overview-heading">
+                        <div>
+                            <span class="section-label">YOUR INVESTMENT</span>
+                            <h3 id="investment-overview-title">Investment Overview</h3>
+                        </div>
+                        <button
+                            class="investment-overview-close"
+                            type="button"
+                            aria-label="Hide investment overview"
+                            @click="toggleInvestmentOverview"
+                        >
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <p v-if="investmentOverviewLoading" class="investment-overview-state" role="status">
+                        Loading your investment overview...
+                    </p>
+
+                    <div v-else-if="investmentOverviewError" class="investment-overview-state investment-overview-error" role="alert">
+                        <p>{{ investmentOverviewError }}</p>
+                        <button class="investment-overview-retry" type="button" @click="loadInvestmentOverview">
+                            Try Again
+                        </button>
+                    </div>
+
+                    <div v-else-if="investmentOverview" class="investment-summary-grid">
+                        <article class="investment-summary-card">
+                            <span>Total Investment</span>
+                            <strong>{{ formatCurrency(investmentOverview.total_investment) }}</strong>
+                        </article>
+                        <article class="investment-summary-card">
+                            <span>Total Paid</span>
+                            <strong>{{ formatCurrency(investmentOverview.total_paid) }}</strong>
+                        </article>
+                        <article class="investment-summary-card">
+                            <span>Outstanding Balance</span>
+                            <strong>{{ formatCurrency(investmentOverview.outstanding_due) }}</strong>
+                        </article>
+                    </div>
+                </section>
             </div>
         </section>
 
@@ -244,6 +317,7 @@
 </template>
 
 <script>
+import api from '@/api';
 import HeaderComponent from '@/components/HeaderComponent.vue';
 import NavComponent from '@/components/NavComponent.vue';
 import FooterComponent from '@/components/FooterComponent.vue';
@@ -259,6 +333,11 @@ export default {
 
     data() {
         return {
+            showInvestmentOverview: false,
+            investmentOverview: null,
+            investmentOverviewLoading: false,
+            investmentOverviewError: '',
+
             benefits: [
                 {
                     icon: 'fa fa-building',
@@ -297,47 +376,63 @@ export default {
                     icon: 'fa fa-user-circle',
                     title: 'Personal Shareholder Profile',
                     description: 'View and manage your personal shareholder information.',
-                    link: '/shareholder-details'
+                    link: '/shareholder-details',
+                    actionLabel: 'View Profile'
                 },
                 {
                     icon: 'fa fa-money',
                     title: 'Investment Overview',
-                    description: 'View your total investment amount and outstanding balance.'
+                    description: 'View your total investment amount and outstanding balance.',
+                    action: 'investment-overview'
                 },
                 {
                     icon: 'fa fa-calendar',
                     title: 'Installment Schedule',
-                    description: 'Check upcoming installment dates and payment status.'
+                    description: 'Check upcoming installment dates and payment status.',
+                    link: '/shareholder/installments',
+                    actionLabel: 'View Schedule'
                 },
                 {
                     icon: 'fa fa-file-text-o',
                     title: 'Payment History',
-                    description: 'Review payment records and access available receipts.'
+                    description: 'Review payment records and access available receipts.',
+                    link: '/shareholder/payment-history',
+                    actionLabel: 'View History'
                 },
                 {
                     icon: 'fa fa-bar-chart',
                     title: 'Project Progress',
-                    description: 'Stay updated with the progress of your associated projects.'
+                    description: 'Stay updated with the progress of your associated projects.',
+                    link: '/shareholder/project-progress',
+                    actionLabel: 'View Progress'
                 },
                 {
                     icon: 'fa fa-file-text-o',
                     title: 'Agreement & Documents',
-                    description: 'Access your investment agreement and relevant documents.'
+                    description: 'Access your investment agreements and available documents.',
+                    link: '/shareholder/agreements-documents',
+                    actionLabel: 'View Agreements'
                 },
                 {
                     icon: 'fa fa-home',
                     title: 'Flat Allocation Details',
-                    description: 'View your allocated flat and related property information.'
+                    description: 'View the flats and allocation details linked to your account.',
+                    link: '/shareholder/flat-allocation',
+                    actionLabel: 'View Allocations'
                 },
                 {
                     icon: 'fa fa-bell',
-                    title: 'Important Notifications',
-                    description: 'Receive important updates regarding payments and projects.'
+                    title: 'Important Notices',
+                    description: 'Read important notices and updates sent to your account.',
+                    link: '/shareholder/important-notices',
+                    actionLabel: 'View Notices'
                 },
                 {
                     icon: 'fa fa-phone',
                     title: 'Dedicated Support',
-                    description: 'Contact our team for assistance with shareholder matters.'
+                    description: 'Contact our team for assistance with shareholder matters.',
+                    link: '/contact',
+                    actionLabel: 'Contact Us'
                 }
             ],
 
@@ -364,6 +459,88 @@ export default {
                 }
             ]
         };
+    },
+
+    methods: {
+        async toggleInvestmentOverview() {
+            if (this.showInvestmentOverview) {
+                this.showInvestmentOverview = false;
+                return;
+            }
+
+            const token = localStorage.getItem('auth_token')
+                || sessionStorage.getItem('auth_token');
+
+            if (!token) {
+                this.$router.push({
+                    path: '/login',
+                    query: { redirect: '/shareholder' }
+                });
+                return;
+            }
+
+            this.showInvestmentOverview = true;
+            await this.$nextTick();
+            this.$refs.investmentOverviewPanel?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+            await this.loadInvestmentOverview();
+        },
+
+        async loadInvestmentOverview() {
+            this.investmentOverviewLoading = true;
+            this.investmentOverviewError = '';
+
+            try {
+                const response = await api.get('/shareholder/investment-overview');
+                const summary = response.data?.data?.summary;
+
+                if (
+                    !summary
+                    || summary.total_investment === undefined
+                    || summary.total_paid === undefined
+                    || summary.outstanding_due === undefined
+                ) {
+                    throw new Error('The investment overview response is incomplete.');
+                }
+
+                this.investmentOverview = summary;
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('auth_token');
+                    sessionStorage.removeItem('auth_token');
+                    localStorage.removeItem('auth_user');
+                    sessionStorage.removeItem('auth_user');
+                    window.dispatchEvent(new Event('auth-changed'));
+                    this.$router.replace({
+                        path: '/login',
+                        query: { redirect: '/shareholder' }
+                    });
+                    this.showInvestmentOverview = false;
+                } else {
+                    this.investmentOverviewError = error.response?.data?.message
+                        || error.message
+                        || 'Unable to load your investment overview. Please try again.';
+                }
+            } finally {
+                this.investmentOverviewLoading = false;
+            }
+        },
+
+        formatCurrency(value) {
+            const amount = Number(value);
+            if (!Number.isFinite(amount)) {
+                return '—';
+            }
+
+            return new Intl.NumberFormat('en-BD', {
+                style: 'currency',
+                currency: 'BDT',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
     },
 
     mounted() {
@@ -639,6 +816,103 @@ export default {
     font-size: 16px;
 }
 
+.investment-overview-button {
+    width: 100%;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+}
+
+.investment-overview-button:focus-visible,
+.investment-overview-close:focus-visible,
+.investment-overview-retry:focus-visible {
+    outline: 3px solid rgba(253, 95, 0, .35);
+    outline-offset: 3px;
+}
+
+.facility-action-label {
+    display: inline-block;
+    margin-top: 12px;
+    color: #fd5f00;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.investment-overview-panel {
+    margin-top: 18px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, .05);
+}
+
+.investment-overview-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.investment-overview-heading .section-label {
+    margin-bottom: 8px;
+}
+
+.investment-overview-heading h3 {
+    margin: 0;
+    color: #222;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.investment-overview-close,
+.investment-overview-retry {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+    background: #fff;
+    color: #555;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.investment-overview-state {
+    margin: 0;
+    color: #666;
+}
+
+.investment-overview-error p {
+    margin-bottom: 12px;
+    color: #b02a37;
+}
+
+.investment-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.investment-summary-card {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    border: 1px solid #eee;
+    border-radius: 5px;
+    background: #fafafa;
+}
+
+.investment-summary-card span {
+    color: #777;
+    font-size: 13px;
+}
+
+.investment-summary-card strong {
+    color: #222;
+    font-size: 21px;
+    font-weight: 800;
+}
+
 /* Process */
 
 .process-section {
@@ -745,6 +1019,18 @@ export default {
 
     .facility-card {
         min-height: auto;
+    }
+
+    .investment-overview-panel {
+        padding: 20px 16px;
+    }
+
+    .investment-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .investment-overview-heading h3 {
+        font-size: 21px;
     }
 }
 </style>

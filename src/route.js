@@ -2,7 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomePage from './views/HomePage.vue'
 import AboutPage from './views/AboutPage.vue'
-import FeaturePage from './views/FeaturePage.vue'
 import How_It_Works from './views/How_It_Works.vue'
 import ProjectsPage from './views/ProjectsPage.vue'
 import ProjectDetailsPage from './views/ProjectDetailsPage.vue'
@@ -14,6 +13,7 @@ import ForgotPassword from './views/ForgotPassword.vue'
 import ShareHolder from './views/ShareHolder.vue'
 import InstallmentsPage from './views/InstallmentsPage.vue'
 import ShareHolderDetails from './views/ShareHolderDetails.vue'
+import ShareholderSectionPage from './views/ShareholderSectionPage.vue'
 import api from './api'
 
 const routes = [
@@ -24,10 +24,6 @@ const routes = [
     {
         path: '/about',
         component: AboutPage
-    },
-    {
-        path: '/features',
-        component: FeaturePage
     },
     {
         path: '/how-it-works',
@@ -68,7 +64,43 @@ const routes = [
         component: ShareHolder
     },
     {
+        path: '/shareholder/payment-history',
+        name: 'shareholder-payment-history',
+        component: ShareholderSectionPage,
+        meta: { requiresAuth: true, shareholderSection: 'payment-history' }
+    },
+    {
+        path: '/shareholder/project-progress',
+        name: 'shareholder-project-progress',
+        component: ShareholderSectionPage,
+        meta: { requiresAuth: true, shareholderSection: 'project-progress' }
+    },
+    {
+        path: '/shareholder/agreements-documents',
+        name: 'shareholder-agreements-documents',
+        component: ShareholderSectionPage,
+        meta: { requiresAuth: true, shareholderSection: 'agreements-documents' }
+    },
+    {
+        path: '/shareholder/flat-allocation',
+        name: 'shareholder-flat-allocation',
+        component: ShareholderSectionPage,
+        meta: { requiresAuth: true, shareholderSection: 'flat-allocation' }
+    },
+    {
+        path: '/shareholder/important-notices',
+        name: 'shareholder-important-notices',
+        component: ShareholderSectionPage,
+        meta: { requiresAuth: true, shareholderSection: 'important-notices' }
+    },
+    {
         path: '/installments',
+        component: InstallmentsPage,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/shareholder/installments',
+        name: 'shareholder-installments',
         component: InstallmentsPage,
         meta: { requiresAuth: true }
     },

@@ -36,22 +36,37 @@
 						<span><small>Construction Company</small></span>
 					</a>
 				</div>
-				<div class="col-md-4 d-flex topper mb-md-0 mb-2 align-items-center">
-					<div class="icon d-flex justify-content-center align-items-center">
-						<span class="fa fa-map"></span>
-					</div>
-					<div class="pr-md-4 pl-md-3 pl-3 text">
-						<p class="con"><span>Free Call</span> <span>+1 234 456 78910</span></p>
-						<p class="con">Call Us Now 24/7 Customer Support</p>
-					</div>
-				</div>
+                <div class="col-md-4 d-flex topper mb-md-0 mb-2 align-items-center">
+                    <a href="tel:+123445678910"
+                    class="d-flex align-items-center"
+                    style="color: inherit; text-decoration: none;">
+
+                        <div class="icon d-flex justify-content-center align-items-center">
+                            <span class="fa fa-phone"></span>
+                        </div>
+
+                        <div class="pr-md-4 pl-md-3 pl-3 text">
+                            <p class="con">
+                                <span>Free Call</span>
+                                <span> +1 234 456 78910</span>
+                            </p>
+                            <p class="con">Call Us Now 24/7 Customer Support</p>
+                        </div>
+
+                    </a>
+                </div>
 				<div class="col-md-4 d-flex topper mb-md-0 align-items-center">
-					<div class="icon d-flex justify-content-center align-items-center"><span class="fa fa-map-marker"></span>
-					</div>
-					<div class="text pl-3 pl-md-3">
-						<p class="hr"><span>Our Location</span></p>
-						<p class="con">General Post Office (GPO), New Market, Chattogram</p>
-					</div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=General+Post+Office+GPO+New+Market+Chattogram"
+                            target="_blank"
+                            style="color: inherit; text-decoration: none;" class="d-flex align-items-center">
+                        <div class="icon d-flex justify-content-center align-items-center"><span class="fa fa-map-marker"></span>
+                        </div>
+                        <div class="text pl-3 pl-md-3">
+                            <p class="hr"><span>Our Location</span></p>
+                            <p class="con">General Post Office (GPO), New Market, Chattogram
+                            </p>
+                        </div>
+                    </a>
 				</div>
 			</div>
 		</div>

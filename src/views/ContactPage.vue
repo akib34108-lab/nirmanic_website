@@ -94,7 +94,7 @@
 								<span class="fa fa-globe"></span>
 							</div>
 							<div class="text">
-								<p><span>Website</span> <a href="https://nirmanic.blognest.tech/">Nirmanic.com</a></p>
+								<p><span>Go to Admin panel</span> <a href="https://nirmanic.blognest.tech/">nirmanic.blognest.tech</a></p>
 							</div>
 						</div>
 					</div>
