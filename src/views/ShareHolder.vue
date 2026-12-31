@@ -91,8 +91,59 @@
             </div>
         </section>
 
+        <div class="container shareholder-tab-container">
+            <div class="shareholder-tabs"
+                 role="tablist"
+                 aria-label="Shareholder information">
+                <button id="shareholder-tab-why"
+                        ref="whyNirmanicTab"
+                        type="button"
+                        role="tab"
+                        class="shareholder-tab"
+                        aria-controls="shareholder-benefits"
+                        :aria-selected="activeShareholderTab === 'why'"
+                        :tabindex="activeShareholderTab === 'why' ? 0 : -1"
+                        @click="selectShareholderTab('why')"
+                        @keydown="handleShareholderTabKeydown($event, 'why')">
+                    <i class="fa fa-question-circle mr-2" aria-hidden="true"></i>
+                    WHY NIRMANIC?
+                </button>
+                <button id="shareholder-tab-services"
+                        ref="shareholderServicesTab"
+                        type="button"
+                        role="tab"
+                        class="shareholder-tab"
+                        aria-controls="shareholder-panel-services"
+                        :aria-selected="activeShareholderTab === 'services'"
+                        :tabindex="activeShareholderTab === 'services' ? 0 : -1"
+                        @click="selectShareholderTab('services')"
+                        @keydown="handleShareholderTabKeydown($event, 'services')">
+                    <i class="fa fa-cogs mr-2" aria-hidden="true"></i>
+                    SHAREHOLDER SERVICES
+                </button>
+                <button id="shareholder-tab-started"
+                        ref="gettingStartedTab"
+                        type="button"
+                        role="tab"
+                        class="shareholder-tab"
+                        aria-controls="shareholder-panel-started"
+                        :aria-selected="activeShareholderTab === 'started'"
+                        :tabindex="activeShareholderTab === 'started' ? 0 : -1"
+                        @click="selectShareholderTab('started')"
+                        @keydown="handleShareholderTabKeydown($event, 'started')">
+                    <i class="fa fa-road mr-2" aria-hidden="true"></i>
+                    GETTING STARTED
+                </button>
+            </div>
+        </div>
+
         <!-- Benefits -->
-        <section id="shareholder-benefits" class="benefits-section">
+        <section id="shareholder-benefits"
+                 v-show="activeShareholderTab === 'why'"
+                 class="benefits-section shareholder-tab-panel"
+                 role="tabpanel"
+                 tabindex="0"
+                 aria-labelledby="shareholder-tab-why">
             <div class="container">
 
                 <div class="section-title text-center">
@@ -127,7 +178,12 @@
         </section>
 
         <!-- Facilities -->
-        <section class="facilities-section">
+        <section id="shareholder-panel-services"
+                 v-show="activeShareholderTab === 'services'"
+                 class="facilities-section shareholder-tab-panel"
+                 role="tabpanel"
+                 tabindex="0"
+                 aria-labelledby="shareholder-tab-services">
             <div class="container">
 
                 <div class="section-title text-center">
@@ -251,7 +307,12 @@
         </section>
 
         <!-- Process -->
-        <section class="process-section">
+        <section id="shareholder-panel-started"
+                 v-show="activeShareholderTab === 'started'"
+                 class="process-section shareholder-tab-panel"
+                 role="tabpanel"
+                 tabindex="0"
+                 aria-labelledby="shareholder-tab-started">
             <div class="container">
 
                 <div class="section-title text-center">
@@ -333,6 +394,7 @@ export default {
 
     data() {
         return {
+            activeShareholderTab: 'why',
             showInvestmentOverview: false,
             investmentOverview: null,
             investmentOverviewLoading: false,
@@ -462,6 +524,37 @@ export default {
     },
 
     methods: {
+        selectShareholderTab(tab) {
+            this.activeShareholderTab = tab;
+        },
+
+        handleShareholderTabKeydown(event, currentTab) {
+            const tabs = ['why', 'services', 'started'];
+            const currentIndex = tabs.indexOf(currentTab);
+            let nextIndex = currentIndex;
+
+            if (event.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % tabs.length;
+            } else if (event.key === 'ArrowLeft') {
+                nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+            } else if (event.key === 'Home') {
+                nextIndex = 0;
+            } else if (event.key === 'End') {
+                nextIndex = tabs.length - 1;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            this.activeShareholderTab = tabs[nextIndex];
+            const tabRefs = {
+                why: 'whyNirmanicTab',
+                services: 'shareholderServicesTab',
+                started: 'gettingStartedTab'
+            };
+            this.$nextTick(() => this.$refs[tabRefs[tabs[nextIndex]]]?.focus());
+        },
+
         async toggleInvestmentOverview() {
             if (this.showInvestmentOverview) {
                 this.showInvestmentOverview = false;
@@ -652,6 +745,49 @@ export default {
 }
 
 /* Common */
+
+.shareholder-tab-container {
+    margin-top: -20px;
+    margin-bottom: 12px;
+}
+
+.shareholder-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #e8ebef;
+}
+
+.shareholder-tab {
+    flex: 1 0 220px;
+    padding: 15px 20px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: #f7f8fa;
+    color: #555;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.shareholder-tab:hover {
+    color: #fd5f00;
+}
+
+.shareholder-tab[aria-selected="true"] {
+    border-bottom-color: #fd5f00;
+    background: #fff;
+    color: #fd5f00;
+}
+
+.shareholder-tab:focus-visible,
+.shareholder-tab-panel:focus-visible {
+    outline: 2px solid #fd5f00;
+    outline-offset: 2px;
+}
+
+.shareholder-tab-panel {
+    min-height: 120px;
+}
 
 .intro-section,
 .benefits-section,

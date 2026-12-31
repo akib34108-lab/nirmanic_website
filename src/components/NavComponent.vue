@@ -18,11 +18,47 @@
                     <li class="nav-item">
                         <router-link to="/shareholder" class="nav-link" active-class="active">Shareholder</router-link>
                     </li>
-                    <li class="nav-item">
-                        <router-link to="/how-it-works" class="nav-link" active-class="active">How It Works</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <router-link to="/about" class="nav-link" active-class="active">About</router-link>
+                    <li ref="exploreMenuRoot" class="nav-item explore-nav-item">
+                        <button ref="exploreToggle"
+                                type="button"
+                                class="nav-link explore-toggle"
+                                :class="{ active: isExploreActive }"
+                                aria-haspopup="true"
+                                aria-controls="explore-dropdown-menu"
+                                :aria-expanded="isExploreOpen"
+                                @click="toggleExplore">
+                            Explore
+                            <span class="fa fa-angle-down ml-2" aria-hidden="true"></span>
+                        </button>
+                        <ul id="explore-dropdown-menu"
+                            v-show="isExploreOpen"
+                            class="explore-dropdown-menu"
+                            :aria-hidden="!isExploreOpen">
+                            <li>
+                                <router-link to="/careers"
+                                             class="nav-link explore-dropdown-link"
+                                             active-class="active"
+                                             @click="closeExplore">
+                                    Careers
+                                </router-link>
+                            </li>
+                            <li>
+                                <router-link to="/how-it-works"
+                                             class="nav-link explore-dropdown-link"
+                                             active-class="active"
+                                             @click="closeExplore">
+                                    How It Works
+                                </router-link>
+                            </li>
+                            <li>
+                                <router-link to="/about"
+                                             class="nav-link explore-dropdown-link"
+                                             active-class="active"
+                                             @click="closeExplore">
+                                    About
+                                </router-link>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <router-link to="/contact" class="nav-link" active-class="active">Contact</router-link>
@@ -176,6 +212,9 @@ export default {
     setup() {
         const router = useRouter();
         const isChatOpen = ref(false);
+        const isExploreOpen = ref(false);
+        const exploreMenuRoot = ref(null);
+        const exploreToggle = ref(null);
         const isAuthenticated = ref(Boolean(getAuthToken()));
         const message = ref('');
         const isLoading = ref(false);
@@ -206,6 +245,27 @@ export default {
             const latest = [...messages.value].reverse().find(item => item.role === 'assistant' && !item.greeting);
             return latest ? latest.id : null;
         });
+        const isExploreActive = computed(() => {
+            const path = router.currentRoute.value.path;
+            return ['/careers', '/how-it-works', '/about']
+                .some(route => path === route || path.startsWith(`${route}/`));
+        });
+
+        const closeExplore = () => {
+            isExploreOpen.value = false;
+        };
+
+        const toggleExplore = () => {
+            isExploreOpen.value = !isExploreOpen.value;
+        };
+
+        const handleExploreOutsideClick = event => {
+            if (exploreMenuRoot.value && !exploreMenuRoot.value.contains(event.target)) {
+                closeExplore();
+            }
+        };
+
+        watch(() => router.currentRoute.value.fullPath, closeExplore);
 
         const renderMarkdown = content => markdownReady.value && markdownRenderer
             ? markdownRenderer(content || '')
@@ -634,6 +694,12 @@ export default {
         };
 
         const onKeydown = event => {
+            if (event.key === 'Escape' && isExploreOpen.value) {
+                closeExplore();
+                exploreToggle.value?.focus();
+                return;
+            }
+
             if (event.key === 'Escape' && isChatOpen.value) {
                 toggleChat();
             }
@@ -642,12 +708,14 @@ export default {
         onMounted(() => {
             window.addEventListener('auth-changed', handleAuthChanged);
             window.addEventListener('keydown', onKeydown);
+            document.addEventListener('click', handleExploreOutsideClick);
         });
 
         onBeforeUnmount(() => {
             stopGeneration();
             window.removeEventListener('auth-changed', handleAuthChanged);
             window.removeEventListener('keydown', onKeydown);
+            document.removeEventListener('click', handleExploreOutsideClick);
             window.clearTimeout(copyStatusTimer);
         });
 
@@ -657,8 +725,13 @@ export default {
             copyMessage,
             copyStatus,
             fileInput,
+            closeExplore,
             goToLogin,
             handleMessageClick,
+            exploreMenuRoot,
+            exploreToggle,
+            isExploreActive,
+            isExploreOpen,
             isAuthenticated,
             isChatOpen,
             isLoading,
@@ -675,6 +748,7 @@ export default {
             startNewChat,
             stopGeneration,
             suggestions,
+            toggleExplore,
             toggleChat,
             uiError
         };
@@ -705,6 +779,82 @@ function escapeHtml(value) {
 </script>
 
 <style>
+#ftco-navbar {
+    overflow: visible;
+}
+
+.explore-nav-item {
+    position: relative;
+}
+
+.explore-toggle {
+    display: flex;
+    align-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.explore-toggle:focus-visible,
+.explore-dropdown-link:focus-visible {
+    outline: 2px solid #fd5f00;
+    outline-offset: 2px;
+}
+
+.explore-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1100;
+    min-width: 190px;
+    margin: 0;
+    padding: 8px 0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    list-style: none;
+}
+
+#ftco-navbar .explore-dropdown-menu .explore-dropdown-link {
+    display: block;
+    padding: 9px 16px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+#ftco-navbar .explore-dropdown-menu .explore-dropdown-link:hover,
+#ftco-navbar .explore-dropdown-menu .explore-dropdown-link.active {
+    background: #f5f5f5;
+    color: #fd5f00;
+}
+
+@media (max-width: 991.98px) {
+    .explore-dropdown-menu {
+        position: static;
+        min-width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #ftco-navbar .explore-dropdown-menu .explore-dropdown-link {
+        padding-left: 30px;
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    #ftco-navbar .explore-dropdown-menu .explore-dropdown-link:hover,
+    #ftco-navbar .explore-dropdown-menu .explore-dropdown-link.active {
+        background: transparent;
+        color: #fff;
+    }
+}
+
 .nira-button {
     border: none;
     cursor: pointer;

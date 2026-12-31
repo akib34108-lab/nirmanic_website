@@ -1,19 +1,44 @@
 <template>
     <HeaderComponent />
     <NavComponent />
-	<section class="hero-wrap js-fullheight" style="background-image: url('/assets/images/bg_1.jpg');" data-stellar-background-ratio="0.5">
-		<div class="overlay"></div>
+	<section
+		class="hero-wrap js-fullheight home-hero-carousel"
+		aria-roledescription="carousel"
+		aria-label="NIRMANIC highlights"
+		@mouseenter="heroPointerInside = true"
+		@mouseleave="heroPointerInside = false"
+		@focusin="heroFocusInside = true"
+		@focusout="handleHeroFocusOut"
+		@keydown.left.prevent="showPreviousHeroSlide"
+		@keydown.right.prevent="showNextHeroSlide"
+	>
+		<div
+			v-for="(slide, index) in heroSlides"
+			:key="slide.image"
+			class="home-hero-background"
+			:class="{ 'is-active': index === heroSlideIndex }"
+			:style="{ backgroundImage: `url('${slide.image}')` }"
+			aria-hidden="true"
+		></div>
+		<div class="home-hero-shade" aria-hidden="true"></div>
 		<div class="container">
 			<div class="row no-gutters slider-text js-fullheight align-items-center" data-scrollax-parent="true">
 				<div class="col-lg-6 ftco-animate">
-					<div class="mt-5">
-						<h1 class="mb-4">We Build <br>Great Projects</h1>
-						<p class="mb-4">Nirmanic is a smart real estate investment and construction management platform that brings shareholders, investments, and building development together. We make project management more transparent, organized, and efficient from investment to completion.</p>
-						<p>
-							<router-link to="/our-services" class="btn btn-primary">Our Services</router-link>
-							<router-link to="/contact" class="btn btn-white ml-2">Message Us</router-link>
-						</p>
-					</div>
+					<Transition name="home-hero-copy" mode="out-in">
+						<div :key="activeHeroSlide.title" class="mt-5 home-hero-copy">
+							<span class="home-hero-eyebrow">{{ activeHeroSlide.eyebrow }}</span>
+							<h1 class="mb-4">{{ activeHeroSlide.title }}</h1>
+							<p class="mb-4">{{ activeHeroSlide.description }}</p>
+							<p>
+								<router-link :to="activeHeroSlide.primaryTo" class="btn btn-primary">
+									{{ activeHeroSlide.primaryLabel }}
+								</router-link>
+								<router-link :to="activeHeroSlide.secondaryTo" class="btn btn-white ml-2">
+									{{ activeHeroSlide.secondaryLabel }}
+								</router-link>
+							</p>
+						</div>
+					</Transition>
 				</div>
 			</div>
 		</div>
@@ -324,10 +349,71 @@ export default {
             projectCount: 0,
             clientCount: 0,
             countsError: null,
+			heroSlides: [
+				{
+					image: '/assets/images/bg_1.jpg',
+					eyebrow: 'NIRMANIC REAL ESTATE & CONSTRUCTION',
+					title: 'We Build Great Projects',
+					description: 'A real estate investment and construction management platform connecting shareholders, investments, and building development with transparent, organized project management.',
+					primaryLabel: 'Our Services',
+					primaryTo: '/our-services',
+					secondaryLabel: 'Message Us',
+					secondaryTo: '/contact'
+				},
+				{
+					image: '/assets/images/bg_2.jpg',
+					eyebrow: 'THOUGHTFUL PLANNING',
+					title: 'A Clear Plan for Every Project',
+					description: 'We unite thoughtful planning, quality construction, and professional project management to deliver reliable development.',
+					primaryLabel: 'Explore Projects',
+					primaryTo: '/projects',
+					secondaryLabel: 'Contact Us',
+					secondaryTo: '/contact'
+				},
+				{
+					image: '/assets/images/about-3.jpg',
+					eyebrow: 'QUALITY & TRUST',
+					title: 'Building Better Spaces, Together',
+					description: 'Reliable real estate and construction solutions built on quality workmanship, professional expertise, and transparent practices.',
+					primaryLabel: 'About NIRMANIC',
+					primaryTo: '/about',
+					secondaryLabel: 'Message Us',
+					secondaryTo: '/contact'
+				}
+			],
+			heroSlideIndex: 0,
+			heroCarouselTimer: null,
+			heroPointerInside: false,
+			heroFocusInside: false,
+			heroAutoplayAllowed: true,
         }
     },
 
+	computed: {
+		activeHeroSlide() {
+			return this.heroSlides[this.heroSlideIndex]
+		}
+	},
+
     methods: {
+		showHeroSlide(index) {
+			this.heroSlideIndex = (index + this.heroSlides.length) % this.heroSlides.length
+		},
+
+		showPreviousHeroSlide() {
+			this.showHeroSlide(this.heroSlideIndex - 1)
+		},
+
+		showNextHeroSlide() {
+			this.showHeroSlide(this.heroSlideIndex + 1)
+		},
+
+		handleHeroFocusOut(event) {
+			if (!event.currentTarget.contains(event.relatedTarget)) {
+				this.heroFocusInside = false
+			}
+		},
+
         async getAboutCounts() {
             try {
                 const response = await api.get('/public/projects')
@@ -343,6 +429,15 @@ export default {
     },
 
     async mounted() {
+		this.heroAutoplayAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		this.heroCarouselTimer = window.setInterval(() => {
+			if (!this.heroAutoplayAllowed || this.heroPointerInside || this.heroFocusInside) {
+				return
+			}
+
+			this.showNextHeroSlide()
+		}, 8000)
+
         await Promise.all([
             this.getAboutCounts()
         ])
@@ -350,11 +445,112 @@ export default {
         const script = document.createElement('script')
         script.src = '/assets/js/main.js'
         document.body.appendChild(script)
-    }
+    },
+
+	beforeUnmount() {
+		if (this.heroCarouselTimer !== null) {
+			window.clearInterval(this.heroCarouselTimer)
+		}
+	}
 }
 
 </script>
 
 <style scoped>
+.home-hero-carousel {
+	isolation: isolate;
+	overflow: hidden;
+	background-color: #040e26;
+}
+
+.home-hero-background {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+	transform: scale(1.015);
+	transition: opacity .8s ease;
+}
+
+.home-hero-background.is-active {
+	opacity: 1;
+}
+
+.home-hero-shade {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(4, 14, 38, .88) 0%, rgba(4, 14, 38, .62) 52%, rgba(4, 14, 38, .2) 100%);
+	pointer-events: none;
+}
+
+.home-hero-carousel > .container {
+	position: relative;
+	z-index: 2;
+}
+
+.home-hero-carousel .slider-text {
+	box-sizing: border-box;
+	padding-bottom: 108px;
+}
+
+.home-hero-carousel .slider-text h1 {
+	max-width: 660px;
+	color: #fff;
+	font-size: clamp(40px, 5vw, 64px);
+	font-weight: 700;
+	line-height: 1.12;
+}
+
+.home-hero-carousel .slider-text p {
+	max-width: 620px;
+	color: rgba(255, 255, 255, .9);
+	line-height: 1.8;
+}
+
+.home-hero-eyebrow {
+	display: inline-block;
+	margin-bottom: 14px;
+	color: #ff8751;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 2px;
+}
+
+.home-hero-copy-enter-active,
+.home-hero-copy-leave-active {
+	transition: opacity .2s ease, transform .2s ease;
+}
+
+.home-hero-copy-enter-from,
+.home-hero-copy-leave-to {
+	opacity: 0;
+	transform: translateY(8px);
+}
+
+@media (max-width: 767px) {
+	.home-hero-carousel .slider-text h1 {
+		font-size: clamp(38px, 10vw, 52px);
+	}
+
+	.home-hero-carousel .slider-text p {
+		font-size: 14px;
+	}
+
+	.home-hero-carousel .slider-text {
+		padding-bottom: 180px;
+	}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-hero-background,
+	.home-hero-copy-enter-active,
+	.home-hero-copy-leave-active {
+		transition: none;
+	}
+}
 
 </style>

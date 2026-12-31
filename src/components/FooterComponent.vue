@@ -20,6 +20,7 @@
 						<div class="d-flex">
 							<ul class="list-unstyled mr-md-4">
 								<li><router-link to="/our-services"><span class="fa fa-chevron-right mr-2"></span>Services</router-link></li>
+								<li><router-link to="/careers"><span class="fa fa-chevron-right mr-2"></span>Careers</router-link></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Blog Posts</a></li>
 								<li><a href="#"><span class="fa fa-chevron-right mr-2"></span>Industries</a></li>
 							</ul>
@@ -72,7 +73,7 @@
 		</footer>
 
 		<!-- loader -->
-		<div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
+		<div id="ftco-loader" class="fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
 </template>
 <script>
 export default {

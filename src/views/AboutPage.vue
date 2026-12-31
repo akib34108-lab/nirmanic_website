@@ -147,7 +147,7 @@
     </section>
 
     <!-- Our Team -->
-    <section class="ftco-section">
+    <section class="ftco-section public-team-section">
         <div class="container">
             <div class="row justify-content-center mb-5 pb-3">
                 <div class="col-md-7 text-center heading-section ftco-animate">
@@ -170,47 +170,20 @@
                 </div>
 
                 <div
-                    v-for="(member, index) in teamMembers"
+                    v-for="member in teamMembers"
                     :key="member.id"
-                    class="col-lg-3 col-sm-6"
+                    class="col-lg-3 col-sm-6 mb-4"
                 >
-                    <div class="block-2 ftco-animate">
-                        <div class="flipper">
-
-                            <!-- Front Side -->
-                            <div
-                                class="front"
-                                :style="{
-                                    backgroundImage: `url('/assets/images/team-${(index % 8) + 1}.jpg')`
-                                }"
-                            >
-                                <div class="box">
-                                    <h2>{{ member.name }}</h2>
-                                    <p>Team Member</p>
-                                </div>
-                            </div>
-
-                            <!-- Back Side -->
-                            <div class="back">
-                                <blockquote>
-                                    <p>&ldquo;{{ teamQuotes[index % teamQuotes.length] }}&rdquo;</p>
-                                </blockquote>
-
-                                <div class="author d-flex">
-                                    <div class="image align-self-center">
-                                        <img
-                                            :src="`/assets/images/team-${(index % 8) + 1}.jpg`"
-                                            :alt="member.name"
-                                        >
-                                    </div>
-
-                                    <div class="name align-self-center ml-3">
-                                        {{ member.name }}
-                                        <span class="position">{{ member.email }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
+                    <div class="public-team-card">
+                        <div class="public-team-avatar" aria-hidden="true">
+                            {{ memberInitials(member.name) }}
+                        </div>
+                        <span class="public-team-label">NIRMANIC TEAM</span>
+                        <h3>{{ member.name }}</h3>
+                        <p class="public-team-role">{{ member.designation || 'Team Member' }}</p>
+                        <div class="public-team-department">
+                            <i class="fa fa-building" aria-hidden="true"></i>
+                            {{ member.department || 'Nirmanic' }}
                         </div>
                     </div>
                 </div>
@@ -378,20 +351,20 @@ export default {
             teamError: null,
 
             // Different quote for each team member
-            teamQuotes: [
-                'Great things are achieved when we work together.',
-                'Building dreams today for a better tomorrow.',
-                'Quality, commitment, and teamwork define our success.',
-                'Every project is an opportunity to create something meaningful.',
-                'Together, we build trust, quality, and lasting relationships.',
-                'Excellence in construction begins with dedication.',
-                'Our strength lies in teamwork and shared vision.',
-                'Turning ideas into reality through passion and precision.'
-            ]
         }
     },
 
     methods: {
+        memberInitials(name) {
+            return String(name || '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(part => part.charAt(0).toUpperCase())
+                .join('') || 'N'
+        },
+
         async getAboutCounts() {
             try {
                 const response = await api.get('/public/projects')
@@ -434,4 +407,120 @@ export default {
 </script>
 
 <style scoped>
+.public-team-section {
+    background: linear-gradient(180deg, #f7f8fa 0%, #fff 100%);
+}
+
+.public-team-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 270px;
+    overflow: hidden;
+    padding: 30px 22px 26px;
+    border: 1px solid #e8ebef;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 8px 26px rgba(34, 43, 55, .06);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.public-team-card::before {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #fd5f00, #ff9a54);
+    content: "";
+}
+
+.public-team-card::after {
+    position: absolute;
+    z-index: -1;
+    top: -54px;
+    right: -48px;
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    background: #fff4ec;
+    content: "";
+}
+
+.public-team-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(253, 95, 0, .35);
+    box-shadow: 0 18px 36px rgba(34, 43, 55, .12);
+}
+
+.public-team-avatar {
+    display: grid;
+    flex: 0 0 88px;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff1e7, #ffd8bf);
+    color: #d84f00;
+    box-shadow: 0 0 0 6px #fff, 0 0 0 7px rgba(253, 95, 0, .16);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.public-team-label {
+    margin-bottom: 7px;
+    color: #9299a3;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.public-team-card h3 {
+    margin: 0 0 7px;
+    color: #222;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.public-team-role {
+    margin: 0 0 15px;
+    color: #fd5f00;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.public-team-department {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: auto;
+    padding: 7px 12px;
+    border: 1px solid #edf0f3;
+    border-radius: 999px;
+    background: #f8f9fb;
+    color: #68717d;
+    font-size: 12px;
+}
+
+.public-team-department i {
+    color: #fd5f00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-team-card {
+        transition: none;
+    }
+
+    .public-team-card:hover {
+        transform: none;
+    }
+}
 </style>

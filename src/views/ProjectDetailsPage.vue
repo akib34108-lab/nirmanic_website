@@ -164,6 +164,60 @@
                     </div>
                 </div>
 
+                <div class="project-detail-tabs mb-4"
+                     role="tablist"
+                     aria-label="Project details">
+                    <button id="project-tab-specifications"
+                            ref="specificationsTab"
+                            type="button"
+                            role="tab"
+                            class="project-detail-tab"
+                            aria-controls="project-panel-specifications"
+                            :aria-selected="activeProjectTab === 'specifications'"
+                            :tabindex="activeProjectTab === 'specifications' ? 0 : -1"
+                            @click="selectProjectTab('specifications')"
+                            @keydown="handleProjectTabKeydown($event, 'specifications')">
+                        <i class="fa fa-building-o mr-2" aria-hidden="true"></i>
+                        Project Specifications
+                    </button>
+                    <button id="project-tab-properties"
+                            ref="propertiesTab"
+                            type="button"
+                            role="tab"
+                            class="project-detail-tab"
+                            aria-controls="project-panel-properties"
+                            :aria-selected="activeProjectTab === 'properties'"
+                            :tabindex="activeProjectTab === 'properties' ? 0 : -1"
+                            @click="selectProjectTab('properties')"
+                            @keydown="handleProjectTabKeydown($event, 'properties')">
+                        <i class="fa fa-home mr-2" aria-hidden="true"></i>
+                        Project Properties
+                    </button>
+                    <button id="project-tab-documents"
+                            ref="documentsTab"
+                            type="button"
+                            role="tab"
+                            class="project-detail-tab"
+                            aria-controls="project-panel-documents"
+                            :aria-selected="activeProjectTab === 'documents'"
+                            :tabindex="activeProjectTab === 'documents' ? 0 : -1"
+                            @click="selectProjectTab('documents')"
+                            @keydown="handleProjectTabKeydown($event, 'documents')">
+                        <i class="fa fa-file-pdf-o mr-2" aria-hidden="true"></i>
+                        Approved Documents
+                    </button>
+                </div>
+
+                <div id="project-panel-specifications"
+                     v-show="activeProjectTab === 'specifications'"
+                     class="project-tab-panel"
+                     role="tabpanel"
+                     tabindex="0"
+                     aria-labelledby="project-tab-specifications">
+                    <p v-if="!hasProjectSpecifications" class="text-muted mb-4">
+                        Project specifications are not currently available.
+                    </p>
+
                 <section v-if="project.building_plans && project.building_plans.length"
                          class="card project-details-card mb-4">
                     <div class="card-body p-4">
@@ -510,6 +564,121 @@
                         </ul>
                     </div>
                 </section>
+                </div>
+
+                <div id="project-panel-properties"
+                     v-show="activeProjectTab === 'properties'"
+                     class="project-tab-panel"
+                     role="tabpanel"
+                     tabindex="0"
+                     aria-labelledby="project-tab-properties">
+                <section class="project-properties-section mb-4">
+                    <div class="mb-3">
+                        <span class="subheading">Project Properties</span>
+                        <h2 class="section-title">Properties in this Project</h2>
+                    </div>
+                    <div v-if="project.external_properties && project.external_properties.length"
+                         class="row">
+                        <div v-for="property in project.external_properties"
+                             :key="property.id"
+                             class="col-md-6 col-lg-4 mb-3">
+                            <article class="card project-details-card h-100">
+                                <img v-if="property.image_url"
+                                     :src="property.image_url"
+                                     :alt="property.title"
+                                     class="card-img-top project-property-image">
+                                <div class="card-body p-4">
+                                    <span v-if="property.category" class="badge badge-light">
+                                        {{ property.category }}
+                                    </span>
+                                    <h3 class="site-title mt-2">{{ property.title }}</h3>
+                                    <p v-if="property.location" class="text-muted mb-2">
+                                        {{ property.location }}
+                                    </p>
+                                    <p v-if="property.site && property.site.name" class="small text-muted mb-2">
+                                        {{ property.site.name }}
+                                    </p>
+                                    <p v-if="property.description" class="mb-3">
+                                        {{ property.description }}
+                                    </p>
+                                    <p v-if="property.area" class="mb-1">
+                                        <strong>Area:</strong> {{ property.area }} {{ property.area_unit }}
+                                    </p>
+                                    <p v-if="property.length || property.width" class="mb-0">
+                                        <strong>Dimensions:</strong>
+                                        {{ property.length || '—' }} × {{ property.width || '—' }}
+                                        {{ property.dimension_unit }}
+                                    </p>
+                                    <ul v-if="property.features && property.features.length"
+                                        class="project-facilities mt-3 mb-0">
+                                        <li v-for="(feature, index) in property.features"
+                                            :key="`${feature.name}-${index}`">
+                                            <strong>{{ feature.name }}:</strong> {{ feature.value }}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                    <p v-else class="text-muted mb-0">
+                        No public properties are currently listed for this project.
+                    </p>
+                </section>
+                </div>
+
+                <div id="project-panel-documents"
+                     v-show="activeProjectTab === 'documents'"
+                     class="project-tab-panel"
+                     role="tabpanel"
+                     tabindex="0"
+                     aria-labelledby="project-tab-documents">
+                <section class="project-floor-plans-section mb-4">
+                    <div class="mb-3">
+                        <span class="subheading">Approved Documents</span>
+                        <h2 class="section-title">Floor Plans</h2>
+                    </div>
+                    <div v-if="project.floor_plans && project.floor_plans.length"
+                         class="row">
+                        <div v-for="plan in project.floor_plans"
+                             :key="plan.id"
+                             class="col-md-6 col-lg-4 mb-3">
+                            <article class="card project-details-card h-100">
+                                <div class="card-body p-4 d-flex flex-column">
+                                    <div class="project-floor-plan-icon mb-2">
+                                        <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
+                                        <span class="document-type ml-2">{{ plan.document_type }}</span>
+                                    </div>
+                                    <h3 class="site-title">{{ plan.title }}</h3>
+                                    <p v-if="plan.project_name" class="text-muted mb-1">
+                                        {{ plan.project_name }}
+                                    </p>
+                                    <p v-if="plan.building_name || plan.floor_name" class="small text-muted mb-2">
+                                        {{ plan.building_name }}<span v-if="plan.building_name && plan.floor_name"> · </span>{{ plan.floor_name }}
+                                    </p>
+                                    <p v-if="plan.description" class="mb-3">
+                                        {{ plan.description }}
+                                    </p>
+                                    <div class="project-floor-plan-actions mt-auto">
+                                        <a class="btn btn-outline-primary"
+                                           :href="plan.preview_url"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+                                            View PDF
+                                        </a>
+                                        <a class="btn btn-primary"
+                                           :href="plan.download_url">
+                                            Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                    <p v-else class="text-muted mb-0">
+                        No public floor plans are currently available for this project.
+                    </p>
+                </section>
+                </div>
             </template>
         </div>
     </section>
@@ -719,6 +888,7 @@ export default {
             loading: true,
             notFound: false,
             errorMessage: '',
+            activeProjectTab: 'specifications',
             imageFailed: false,
             requestNumber: 0,
             bookingRequestNumber: 0,
@@ -727,6 +897,10 @@ export default {
     },
 
     computed: {
+        hasProjectSpecifications() {
+            return ['building_plans', 'milestones', 'sites', 'gallery', 'facilities']
+                .some(key => Array.isArray(this.project?.[key]) && this.project[key].length > 0)
+        },
         projectImage() {
             return !this.imageFailed && this.project?.image_url
                 ? this.project.image_url
@@ -755,9 +929,36 @@ export default {
     },
 
     methods: {
+        selectProjectTab(tab) {
+            this.activeProjectTab = tab
+        },
+
+        handleProjectTabKeydown(event, currentTab) {
+            const tabs = ['specifications', 'properties', 'documents']
+            const currentIndex = tabs.indexOf(currentTab)
+            let nextIndex = currentIndex
+
+            if (event.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % tabs.length
+            } else if (event.key === 'ArrowLeft') {
+                nextIndex = (currentIndex - 1 + tabs.length) % tabs.length
+            } else if (event.key === 'Home') {
+                nextIndex = 0
+            } else if (event.key === 'End') {
+                nextIndex = tabs.length - 1
+            } else {
+                return
+            }
+
+            event.preventDefault()
+            this.activeProjectTab = tabs[nextIndex]
+            this.$nextTick(() => this.$refs[`${tabs[nextIndex]}Tab`]?.focus())
+        },
+
         async loadProject() {
             const projectId = this.$route.params.id
             const requestNumber = ++this.requestNumber
+            this.activeProjectTab = 'specifications'
             this.loading = true
             this.notFound = false
             this.errorMessage = ''
@@ -1078,6 +1279,69 @@ export default {
     justify-content: center;
     padding: 20px;
     background: rgba(16, 24, 32, 0.68);
+}
+
+.project-property-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.project-detail-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #e8ebef;
+}
+
+.project-detail-tab {
+    flex: 1 0 190px;
+    padding: 15px 20px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: #f7f8fa;
+    color: #555;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.project-detail-tab:hover {
+    color: #fd5f00;
+}
+
+.project-detail-tab[aria-selected="true"] {
+    border-bottom-color: #fd5f00;
+    background: #fff;
+    color: #fd5f00;
+}
+
+.project-detail-tab:focus-visible,
+.project-tab-panel:focus-visible {
+    outline: 2px solid #fd5f00;
+    outline-offset: 2px;
+}
+
+.project-tab-panel {
+    min-height: 120px;
+}
+
+.project-floor-plan-icon {
+    color: #c83d42;
+    font-size: 24px;
+}
+
+.document-type {
+    color: #7138e8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.project-floor-plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .booking-modal {

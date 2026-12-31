@@ -5,6 +5,8 @@ import AboutPage from './views/AboutPage.vue'
 import How_It_Works from './views/How_It_Works.vue'
 import ProjectsPage from './views/ProjectsPage.vue'
 import ProjectDetailsPage from './views/ProjectDetailsPage.vue'
+import CareersPage from './views/CareersPage.vue'
+import JobDetailsPage from './views/JobDetailsPage.vue'
 import ContactPage from './views/ContactPage.vue'
 import OurServices from './views/OurServices.vue'
 import RegPage from './views/RegPage.vue'
@@ -37,6 +39,28 @@ const routes = [
         path: '/projects/:id',
         name: 'project-details',
         component: ProjectDetailsPage
+    },
+    {
+        path: '/properties/:id',
+        redirect: '/projects'
+    },
+    {
+        path: '/properties',
+        redirect: '/projects'
+    },
+    {
+        path: '/floor-plans',
+        redirect: '/projects'
+    },
+    {
+        path: '/careers',
+        name: 'careers',
+        component: CareersPage
+    },
+    {
+        path: '/careers/jobs/:id',
+        name: 'job-details',
+        component: JobDetailsPage
     },
     {
         path: '/contact',

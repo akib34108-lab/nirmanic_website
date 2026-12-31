@@ -37,6 +37,7 @@
                                     <th>Amount</th>
                                     <th>Method</th>
                                     <th>Status</th>
+                                    <th>Receipt Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -63,6 +64,44 @@
                                             {{ payment.status }}
                                         </span>
                                     </td>
+                                    <td>
+                                        <div v-if="payment.receipt_id && payment.receipt_status === 'Issued'">
+                                            <div class="receipt-actions">
+                                                <button
+                                                    class="receipt-action-button"
+                                                    type="button"
+                                                    :disabled="Boolean(receiptActionLoading[payment.receipt_id])"
+                                                    @click="viewReceipt(payment)"
+                                                >
+                                                    {{ receiptActionLoading[payment.receipt_id] === 'view' ? 'Loading...' : 'View Receipt' }}
+                                                </button>
+                                                <button
+                                                    class="receipt-action-button"
+                                                    type="button"
+                                                    :disabled="Boolean(receiptActionLoading[payment.receipt_id])"
+                                                    @click="downloadReceipt(payment)"
+                                                >
+                                                    {{ receiptActionLoading[payment.receipt_id] === 'download' ? 'Preparing...' : 'Download PDF' }}
+                                                </button>
+                                                <button
+                                                    class="receipt-action-button"
+                                                    type="button"
+                                                    :disabled="Boolean(receiptActionLoading[payment.receipt_id])"
+                                                    @click="printReceipt(payment)"
+                                                >
+                                                    {{ receiptActionLoading[payment.receipt_id] === 'print' ? 'Opening...' : 'Print' }}
+                                                </button>
+                                            </div>
+                                            <p
+                                                v-if="receiptActionErrors[payment.receipt_id]"
+                                                class="error-text receipt-action-error"
+                                                role="alert"
+                                            >
+                                                {{ receiptActionErrors[payment.receipt_id] }}
+                                            </p>
+                                        </div>
+                                        <span v-else class="muted-message">No receipt available</span>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -70,6 +109,112 @@
                     <div v-else class="empty-state">
                         <i class="fa fa-credit-card" aria-hidden="true"></i>
                         <p>No payment records are available yet.</p>
+                    </div>
+
+                    <p v-if="receiptSuccessMessage" class="receipt-success" role="status" aria-live="polite">
+                        {{ receiptSuccessMessage }}
+                    </p>
+
+                    <div
+                        v-if="receiptPreview"
+                        class="receipt-preview-backdrop"
+                        role="presentation"
+                        @click.self="closeReceiptPreview"
+                    >
+                        <section
+                            class="receipt-preview"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="receipt-preview-title"
+                        >
+                            <header class="receipt-preview-header">
+                                <div>
+                                    <h3 class="receipt-company-name">{{ receiptPreview.company.name }}</h3>
+                                    <p v-if="receiptPreview.company.address || receiptPreview.company.phone || receiptPreview.company.email" class="receipt-company-contact">
+                                        <span v-if="receiptPreview.company.address">{{ receiptPreview.company.address }}</span>
+                                        <span v-if="receiptPreview.company.phone">Phone: {{ receiptPreview.company.phone }}</span>
+                                        <span v-if="receiptPreview.company.email">Email: {{ receiptPreview.company.email }}</span>
+                                    </p>
+                                    <span class="section-label">PAYMENT RECEIPT</span>
+                                    <h2 id="receipt-preview-title">{{ receiptPreview.receipt_number }}</h2>
+                                </div>
+                                <button
+                                    class="receipt-preview-close"
+                                    type="button"
+                                    aria-label="Close receipt preview"
+                                    @click="closeReceiptPreview"
+                                >
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                            </header>
+                            <dl class="receipt-preview-details">
+                                <div>
+                                    <dt>Shareholder</dt>
+                                    <dd>{{ receiptPreview.shareholder.name || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Shareholder Code</dt>
+                                    <dd>{{ receiptPreview.shareholder.code || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Project</dt>
+                                    <dd>{{ receiptPreview.project_name || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Agreement</dt>
+                                    <dd>{{ receiptPreview.agreement_no || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Payment Date</dt>
+                                    <dd>{{ formatDate(receiptPreview.payment_date) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Payment Reference</dt>
+                                    <dd>{{ receiptPreview.payment_reference || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Amount</dt>
+                                    <dd>{{ formatCurrency(receiptPreview.amount) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Payment Method</dt>
+                                    <dd>{{ receiptPreview.payment_method || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Transaction Reference</dt>
+                                    <dd>{{ receiptPreview.transaction_reference || 'N/A' }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Payment Status</dt>
+                                    <dd>{{ formatStatus(receiptPreview.payment_status) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Receipt Status</dt>
+                                    <dd>{{ receiptPreview.receipt_status }}</dd>
+                                </div>
+                            </dl>
+                            <div v-if="receiptPreview.allocations.length" class="receipt-preview-allocations">
+                                <h3>Installment Allocations</h3>
+                                <div class="table-responsive">
+                                    <table class="table section-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Installment</th>
+                                                <th>Due Date</th>
+                                                <th>Allocated Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(allocation, index) in receiptPreview.allocations" :key="`${allocation.installment_no}-${index}`">
+                                                <td>{{ allocation.installment_no || 'N/A' }}</td>
+                                                <td>{{ formatDate(allocation.due_date) }}</td>
+                                                <td>{{ formatCurrency(allocation.amount) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </section>
 
@@ -403,6 +548,11 @@ export default {
             unreadNoticeCount: 0,
             downloadingAgreementId: null,
             documentDownloadError: '',
+            receiptActionLoading: {},
+            receiptActionErrors: {},
+            receiptSuccessMessage: '',
+            receiptPreview: null,
+            receiptObjectUrl: null,
             requestSequence: 0
         }
     },
@@ -433,6 +583,12 @@ export default {
         }
 
         this.loadPage()
+    },
+
+    beforeUnmount() {
+        if (this.receiptObjectUrl) {
+            window.URL.revokeObjectURL(this.receiptObjectUrl)
+        }
     },
 
     methods: {
@@ -539,6 +695,137 @@ export default {
             } finally {
                 this.downloadingAgreementId = null
             }
+        },
+
+        async viewReceipt(payment) {
+            const receiptId = payment.receipt_id
+            this.startReceiptAction(receiptId, 'view')
+            this.receiptPreview = null
+
+            try {
+                const response = await api.get(
+                    `/shareholder/payment-receipts/${encodeURIComponent(receiptId)}`
+                )
+                this.receiptPreview = response.data?.data
+                if (!this.receiptPreview || !this.receiptPreview.receipt_number) {
+                    throw new Error('The receipt response is incomplete.')
+                }
+                this.receiptSuccessMessage = ''
+            } catch (error) {
+                this.handleReceiptError(receiptId, error, 'Unable to open this receipt. Please try again.')
+            } finally {
+                this.finishReceiptAction(receiptId)
+            }
+        },
+
+        async downloadReceipt(payment) {
+            const receiptId = payment.receipt_id
+            this.startReceiptAction(receiptId, 'download')
+
+            try {
+                const response = await api.get(
+                    `/shareholder/payment-receipts/${encodeURIComponent(receiptId)}/pdf`,
+                    { responseType: 'blob' }
+                )
+                const fileUrl = window.URL.createObjectURL(
+                    new Blob([response.data], { type: 'application/pdf' })
+                )
+                const link = document.createElement('a')
+                link.href = fileUrl
+                link.download = `${payment.receipt_number || 'payment-receipt'}.pdf`
+                document.body.appendChild(link)
+                link.click()
+                link.remove()
+                window.setTimeout(() => window.URL.revokeObjectURL(fileUrl), 30000)
+                this.receiptSuccessMessage = 'Receipt PDF downloaded.'
+            } catch (error) {
+                this.handleReceiptError(receiptId, error, 'Unable to download this receipt. Please try again.')
+            } finally {
+                this.finishReceiptAction(receiptId)
+            }
+        },
+
+        async printReceipt(payment) {
+            const receiptId = payment.receipt_id
+            const printWindow = window.open('', '_blank')
+            if (!printWindow) {
+                this.receiptActionErrors = {
+                    ...this.receiptActionErrors,
+                    [receiptId]: 'Allow pop-ups to open the print-friendly receipt.'
+                }
+                this.receiptSuccessMessage = ''
+                return
+            }
+
+            this.startReceiptAction(receiptId, 'print')
+            if (this.receiptObjectUrl) {
+                window.URL.revokeObjectURL(this.receiptObjectUrl)
+                this.receiptObjectUrl = null
+            }
+
+            try {
+                const response = await api.get(
+                    `/shareholder/payment-receipts/${encodeURIComponent(receiptId)}/print`,
+                    { responseType: 'blob' }
+                )
+                const printUrl = window.URL.createObjectURL(
+                    new Blob([response.data], { type: 'text/html' })
+                )
+                this.receiptObjectUrl = printUrl
+                printWindow.location.href = printUrl
+                this.receiptSuccessMessage = 'Print-friendly receipt opened.'
+            } catch (error) {
+                printWindow.close()
+                this.handleReceiptError(receiptId, error, 'Unable to open the print-friendly receipt.')
+            } finally {
+                this.finishReceiptAction(receiptId)
+            }
+        },
+
+        startReceiptAction(receiptId, action) {
+            this.receiptActionLoading = {
+                ...this.receiptActionLoading,
+                [receiptId]: action
+            }
+            this.receiptActionErrors = {
+                ...this.receiptActionErrors,
+                [receiptId]: ''
+            }
+            this.receiptSuccessMessage = ''
+        },
+
+        finishReceiptAction(receiptId) {
+            const loading = { ...this.receiptActionLoading }
+            delete loading[receiptId]
+            this.receiptActionLoading = loading
+        },
+
+        handleReceiptError(receiptId, error, fallbackMessage) {
+            if (error.response?.status === 401) {
+                this.clearAuthSession()
+                this.$router.replace({
+                    path: '/login',
+                    query: { redirect: this.$route.fullPath }
+                })
+                return
+            }
+
+            const responseMessage = typeof error.response?.data?.message === 'string'
+                ? error.response.data.message
+                : ''
+            const message = error.response?.status === 403
+                ? 'Your account is not authorized to access this receipt.'
+                : error.response?.status === 404
+                    ? 'This receipt is no longer available.'
+                    : responseMessage || fallbackMessage
+            this.receiptActionErrors = {
+                ...this.receiptActionErrors,
+                [receiptId]: message
+            }
+        },
+
+        closeReceiptPreview() {
+            this.receiptPreview = null
         },
 
         clearAuthSession() {
@@ -741,6 +1028,138 @@ export default {
     font-size: 11px;
 }
 
+.receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.receipt-action-button {
+    padding: 6px 9px;
+    border: 1px solid #7138e8;
+    border-radius: 5px;
+    background: #fff;
+    color: #7138e8;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.receipt-action-button:hover:not(:disabled) {
+    background: #7138e8;
+    color: #fff;
+}
+
+.receipt-action-button:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+.receipt-action-error {
+    max-width: 240px;
+}
+
+.receipt-success {
+    margin: 14px 0 0;
+    color: #198754;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.receipt-preview-backdrop {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(18, 28, 43, .64);
+}
+
+.receipt-preview {
+    width: min(100%, 700px);
+    max-height: 90vh;
+    padding: 26px;
+    overflow-y: auto;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .22);
+}
+
+.receipt-preview-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #7138e8;
+}
+
+.receipt-preview-header h2 {
+    margin: 6px 0 0;
+    color: #222;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.receipt-company-name {
+    margin: 0 0 5px;
+    color: #222;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.receipt-company-contact {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 12px;
+    color: #777;
+    font-size: 11px;
+}
+
+.receipt-preview-close {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e8ebef;
+    border-radius: 50%;
+    background: #fff;
+    color: #555;
+}
+
+.receipt-preview-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 22px;
+    margin: 22px 0;
+}
+
+.receipt-preview-details div {
+    min-width: 0;
+}
+
+.receipt-preview-details dt {
+    color: #777;
+    font-size: 11px;
+}
+
+.receipt-preview-details dd {
+    margin: 4px 0 0;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.receipt-preview-allocations h3 {
+    margin: 20px 0 10px;
+    color: #333;
+    font-size: 15px;
+    font-weight: 700;
+}
+
 .status-badge {
     display: inline-block;
     padding: 5px 10px;
@@ -935,6 +1354,21 @@ export default {
     }
 
     .agreement-details {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .receipt-preview-backdrop {
+        align-items: flex-start;
+        padding: 10px;
+    }
+
+    .receipt-preview {
+        max-height: calc(100vh - 20px);
+        padding: 20px;
+    }
+
+    .receipt-preview-details {
         grid-template-columns: 1fr;
         gap: 12px;
     }
